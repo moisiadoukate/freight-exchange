@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CargoCon - Προφίλ Μεταφορέα</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: #f5f8ff; }
+
+        nav {
+            background: white; padding: 15px 40px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            position: fixed; width: 100%; top: 0; z-index: 100;
+        }
+        .logo-wrap { display: flex; align-items: center; }
+        .logo-badge {
+            width: 42px; height: 42px; background: #1B4F8A; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: 700; font-size: 14px; letter-spacing: 1px;
+            border: 2px solid #2E86DE; margin-right: 10px;
+        }
+        .logo-text { font-size: 22px; font-weight: 700; color: #1B4F8A; }
+        .logo-text span { font-weight: 300; color: #2E86DE; }
+        .btn-back {
+            background: none; border: 2px solid #e0e0e0;
+            padding: 8px 20px; border-radius: 6px; color: #666;
+            font-size: 14px; cursor: pointer; text-decoration: none; transition: all 0.3s;
+        }
+        .btn-back:hover { border-color: #1B4F8A; color: #1B4F8A; }
+
+        .main { padding: 100px 40px 60px; max-width: 900px; margin: 0 auto; }
+
+        .profile-hero {
+            background: linear-gradient(135deg, #0D2B55, #1B4F8A);
+            border-radius: 16px; padding: 40px; margin-bottom: 25px;
+            display: flex; align-items: center; gap: 30px;
+            box-shadow: 0 8px 30px rgba(13,43,85,0.2);
+        }
+        .hero-avatar {
+            width: 90px; height: 90px; border-radius: 50%;
+            background: rgba(255,255,255,0.2); border: 3px solid rgba(255,255,255,0.5);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 36px; color: white; font-weight: 700; flex-shrink: 0;
+        }
+        .hero-info h1 { color: white; font-size: 26px; margin-bottom: 6px; }
+        .hero-info p { color: #a0b4cc; font-size: 15px; }
+        .hero-stats { margin-left: auto; text-align: right; color: white; }
+        .hero-stats .stat { margin-bottom: 8px; }
+        .hero-stats .stat-num { font-size: 28px; font-weight: 700; }
+        .hero-stats .stat-label { font-size: 12px; opacity: 0.8; }
+
+        .grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 20px; }
+
+        .card {
+            background: white; border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06); margin-bottom: 20px;
+        }
+        .card-header { padding: 18px 24px; border-bottom: 1px solid #f0f4fa; }
+        .card-header h2 { color: #0D2B55; font-size: 17px; }
+        .card-body { padding: 20px 24px; }
+
+        .info-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 0; border-bottom: 1px solid #f0f4fa; font-size: 14px;
+        }
+        .info-row:last-child { border-bottom: none; }
+        .info-label { color: #888; }
+        .info-value { color: #0D2B55; font-weight: 600; }
+
+        .vehicle-tag {
+            display: inline-block; background: #f0f7ff; color: #1B4F8A;
+            padding: 4px 12px; border-radius: 20px; font-size: 13px;
+            font-weight: 600; margin: 3px; border: 1px solid #d0e4f7;
+        }
+
+        .stars-row { display: flex; gap: 3px; margin-bottom: 4px; }
+        .star { font-size: 16px; color: #e0e0e0; }
+        .star.filled { color: #f57f17; }
+
+        .rating-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+        .rating-bar-label { width: 30px; font-size: 13px; color: #888; text-align: right; }
+        .rating-bar-track { flex: 1; height: 8px; background: #f0f4fa; border-radius: 4px; overflow: hidden; }
+        .rating-bar-fill { height: 100%; background: #f57f17; border-radius: 4px; transition: width 0.6s; }
+        .rating-bar-count { width: 25px; font-size: 12px; color: #aaa; }
+
+        .review-item { padding: 14px 0; border-bottom: 1px solid #f0f4fa; }
+        .review-item:last-child { border-bottom: none; }
+        .review-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .review-author { font-weight: 600; color: #0D2B55; font-size: 14px; }
+        .review-date { font-size: 12px; color: #aaa; }
+        .review-comment { color: #555; font-size: 14px; line-height: 1.6; }
+        .no-reviews { text-align: center; padding: 30px; color: #aaa; font-size: 15px; }
+
+        .avg-display { text-align: center; padding: 20px 0 10px; }
+        .avg-number { font-size: 52px; font-weight: 900; color: #0D2B55; line-height: 1; }
+        .avg-stars { font-size: 24px; color: #f57f17; margin: 6px 0; }
+        .avg-count { color: #888; font-size: 14px; }
+
+        @media (max-width: 768px) {
+            .main { padding: 80px 16px 40px; }
+            .profile-hero { flex-direction: column; text-align: center; }
+            .hero-stats { margin-left: 0; text-align: center; }
+            .grid { grid-template-columns: 1fr; }
+            nav { padding: 12px 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo-wrap">
+            <div class="logo-badge">CC</div>
+            <div class="logo-text">Cargo<span>Con</span></div>
+        </div>
+        <a class="btn-back" href="javascript:history.back()">← Πίσω</a>
+    </nav>
+
+    <div class="main">
+        <div class="profile-hero">
+            <div class="hero-avatar" id="cp-avatar">?</div>
+            <div class="hero-info">
+                <h1 id="cp-name">Φορτώνω...</h1>
+                <p>🚛 Μεταφορέας &nbsp;|&nbsp; <span id="cp-vehicles">—</span></p>
+                <p style="margin-top:6px;opacity:0.7;font-size:13px;">Μέλος από <span id="cp-since">—</span></p>
+            </div>
+            <div class="hero-stats">
+                <div class="stat">
+                    <div class="stat-num" id="cp-trips">—</div>
+                    <div class="stat-label">Ολοκληρωμένα Δρομολόγια</div>
+                </div>
+                <div class="stat" style="margin-top:10px">
+                    <div class="stat-num" id="cp-avg">—</div>
+                    <div class="stat-label">Μέση Αξιολόγηση</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div>
+                <div class="card">
+                    <div class="card-header"><h2>ℹ️ Στοιχεία</h2></div>
+                    <div class="card-body">
+                        <div class="info-row">
+                            <span class="info-label">Τηλέφωνο</span>
+                            <span class="info-value" id="cp-phone">—</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Άδεια</span>
+                            <span class="info-value" id="cp-license">—</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Αξιολογήσεις</span>
+                            <span class="info-value" id="cp-rating-count">—</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h2>🚛 Τύποι Οχημάτων</h2></div>
+                    <div class="card-body" id="cp-vehicle-tags">
+                        <p style="color:#aaa">—</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h2>📊 Κατανομή Αξιολογήσεων</h2></div>
+                    <div class="card-body">
+                        <div class="avg-display">
+                            <div class="avg-number" id="cp-avg-big">—</div>
+                            <div class="avg-stars" id="cp-avg-stars">☆☆☆☆☆</div>
+                            <div class="avg-count" id="cp-avg-count">Καμία αξιολόγηση</div>
+                        </div>
+                        <div id="cp-rating-bars"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="height:fit-content">
+                <div class="card-header"><h2>💬 Αξιολογήσεις</h2></div>
+                <div class="card-body" id="cp-reviews">
+                    <div class="no-reviews">Δεν υπάρχουν αξιολογήσεις ακόμα.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('token');
+        const params = new URLSearchParams(window.location.search);
+        const carrierId = params.get('id');
+
+        if (!carrierId) window.location.href = 'index.html';
+
+        function starsHtml(n) {
+            return [1,2,3,4,5].map(i => `<span class="star${i<=n?' filled':''}">★</span>`).join('');
+        }
+
+        async function loadProfile() {
+            try {
+                const headers = token ? { 'Authorization': 'Bearer ' + token } : {};
+                const res = await fetch(`http://127.0.0.1:8000/api/carriers/${carrierId}/profile`, { headers });
+                const c = await res.json();
+
+                document.title = `CargoCon - ${c.name}`;
+                document.getElementById('cp-avatar').textContent = c.name ? c.name[0].toUpperCase() : '?';
+                document.getElementById('cp-name').textContent = c.name;
+                document.getElementById('cp-phone').textContent = c.phone || '—';
+                document.getElementById('cp-license').textContent = c.license_number || '—';
+                document.getElementById('cp-trips').textContent = c.completed_count || 0;
+                document.getElementById('cp-since').textContent = new Date(c.created_at).toLocaleDateString('el-GR', { month: 'long', year: 'numeric' });
+
+                const avgStr = c.rating_avg > 0 ? (c.rating_avg + ' ⭐') : '—';
+                document.getElementById('cp-avg').textContent = avgStr;
+
+                if (c.vehicle_types) {
+                    const types = c.vehicle_types.split(',').map(t => t.trim());
+                    document.getElementById('cp-vehicles').textContent = types.join(' · ');
+                    document.getElementById('cp-vehicle-tags').innerHTML = types.map(t => `<span class="vehicle-tag">🚛 ${t}</span>`).join('');
+                }
+
+                const avg = c.rating_avg || 0;
+                const cnt = c.rating_count || 0;
+                document.getElementById('cp-rating-count').textContent = cnt + ' αξιολογήσεις';
+                document.getElementById('cp-avg-big').textContent = avg > 0 ? avg.toFixed(1) : '—';
+                document.getElementById('cp-avg-stars').innerHTML = avg > 0 ? starsHtml(Math.round(avg)) : '☆☆☆☆☆';
+                document.getElementById('cp-avg-count').textContent = cnt > 0 ? cnt + ' αξιολογήσεις' : 'Καμία αξιολόγηση';
+
+                const ratings = c.ratings || [];
+                const byCnt = [5,4,3,2,1].map(s => ({ s, n: ratings.filter(r => r.stars === s).length }));
+                document.getElementById('cp-rating-bars').innerHTML = byCnt.map(({ s, n }) => `
+                    <div class="rating-bar">
+                        <div class="rating-bar-label">${s}★</div>
+                        <div class="rating-bar-track"><div class="rating-bar-fill" style="width:${cnt > 0 ? (n/cnt*100).toFixed(0) : 0}%"></div></div>
+                        <div class="rating-bar-count">${n}</div>
+                    </div>
+                `).join('');
+
+                if (ratings.length === 0) {
+                    document.getElementById('cp-reviews').innerHTML = '<div class="no-reviews">Δεν υπάρχουν αξιολογήσεις ακόμα.</div>';
+                } else {
+                    document.getElementById('cp-reviews').innerHTML = ratings.map(r => `
+                        <div class="review-item">
+                            <div class="review-header">
+                                <div>
+                                    <div class="stars-row">${starsHtml(r.stars)}</div>
+                                    <span class="review-author">${r.sender ? r.sender.name : 'Αποστολέας'}</span>
+                                </div>
+                                <span class="review-date">${new Date(r.created_at).toLocaleDateString('el-GR')}</span>
+                            </div>
+                            ${r.comment ? `<p class="review-comment">${r.comment}</p>` : '<p class="review-comment" style="color:#ccc;font-style:italic;">Χωρίς σχόλιο</p>'}
+                        </div>
+                    `).join('');
+                }
+            } catch(e) { console.error(e); }
+        }
+
+        loadProfile();
+    </script>
+
+</body>
+</html>

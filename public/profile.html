@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CargoCon - Προφίλ</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+
+        body { background: #f5f8ff; }
+
+        nav {
+            background: white; padding: 15px 40px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            position: fixed; width: 100%; top: 0; z-index: 100;
+        }
+        .logo-wrap { display: flex; align-items: center; }
+        .logo-badge {
+            width: 42px; height: 42px; background: #1B4F8A;
+            border-radius: 8px; display: flex; align-items: center;
+            justify-content: center; color: white; font-weight: 700;
+            font-size: 14px; letter-spacing: 1px;
+            border: 2px solid #2E86DE; margin-right: 10px;
+        }
+        .logo-text { font-size: 22px; font-weight: 700; color: #1B4F8A; }
+        .logo-text span { font-weight: 300; color: #2E86DE; }
+        .nav-right { display: flex; align-items: center; gap: 20px; }
+        .btn-back {
+            background: none; border: 2px solid #e0e0e0;
+            padding: 8px 20px; border-radius: 6px;
+            color: #666; font-size: 14px; cursor: pointer;
+            text-decoration: none; transition: all 0.3s;
+        }
+        .btn-back:hover { border-color: #1B4F8A; color: #1B4F8A; }
+
+        .main { padding: 100px 40px 60px; max-width: 900px; margin: 0 auto; }
+
+        .page-header { margin-bottom: 30px; }
+        .page-header h1 { color: #0D2B55; font-size: 26px; margin-bottom: 5px; }
+        .page-header p { color: #888; font-size: 15px; }
+
+        .profile-top {
+            background: white; border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            padding: 30px; margin-bottom: 25px;
+            display: flex; align-items: center; gap: 25px;
+        }
+        .avatar {
+            width: 80px; height: 80px; border-radius: 50%;
+            background: #1B4F8A; display: flex; align-items: center;
+            justify-content: center; font-size: 32px; color: white;
+            font-weight: 700; flex-shrink: 0;
+        }
+        .profile-meta h2 { color: #0D2B55; font-size: 22px; margin-bottom: 5px; }
+        .profile-meta p { color: #888; font-size: 14px; }
+        .role-badge {
+            display: inline-block; padding: 4px 14px; border-radius: 20px;
+            font-size: 12px; font-weight: 600; margin-top: 8px;
+        }
+        .role-sender { background: #e8f5e9; color: #2e7d32; }
+        .role-carrier { background: #e3f2fd; color: #1565c0; }
+
+        .card {
+            background: white; border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            margin-bottom: 25px;
+        }
+        .card-header {
+            padding: 20px 25px; border-bottom: 1px solid #f0f4fa;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .card-header h2 { color: #0D2B55; font-size: 18px; }
+        .card-body { padding: 25px; }
+
+        .section-title {
+            font-size: 12px; font-weight: 600; color: #1B4F8A;
+            margin-bottom: 12px; margin-top: 20px; padding-bottom: 8px;
+            border-bottom: 1px solid #e8eef6; text-transform: uppercase; letter-spacing: 1px;
+        }
+        .section-title:first-child { margin-top: 0; }
+
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; color: #444; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+        .form-group input, .form-group select {
+            width: 100%; padding: 11px 14px;
+            border: 2px solid #e0e0e0; border-radius: 8px;
+            font-size: 14px; outline: none; transition: border 0.3s;
+            font-family: 'Segoe UI', sans-serif; background: white; color: #333;
+        }
+        .form-group input:focus, .form-group select:focus { border-color: #2E86DE; }
+        .form-group input[readonly] { background: #f9f9f9; color: #999; cursor: not-allowed; }
+
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+        .vehicle-checkboxes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+        .vehicle-check {
+            display: flex; align-items: center; gap: 8px;
+            padding: 10px 14px; border: 2px solid #e0e0e0;
+            border-radius: 8px; cursor: pointer; font-size: 14px; color: #555;
+            transition: all 0.2s;
+        }
+        .vehicle-check:has(input:checked) { border-color: #2E86DE; background: #f0f7ff; color: #1B4F8A; font-weight: 600; }
+        .vehicle-check input { width: 16px; height: 16px; cursor: pointer; accent-color: #2E86DE; }
+
+        .btn-save {
+            background: #1B4F8A; color: white;
+            padding: 12px 30px; border: none; border-radius: 8px;
+            font-size: 15px; font-weight: 600; cursor: pointer;
+            transition: background 0.3s; margin-top: 10px;
+        }
+        .btn-save:hover { background: #2E86DE; }
+
+        .success-msg {
+            background: #f0fff4; border: 1px solid #b3f0c8;
+            color: #006622; padding: 12px 16px;
+            border-radius: 8px; font-size: 14px;
+            margin-bottom: 15px; display: none;
+        }
+        .error-msg {
+            background: #fff0f0; border: 1px solid #ffcccc;
+            color: #cc0000; padding: 12px 16px;
+            border-radius: 8px; font-size: 14px;
+            margin-bottom: 15px; display: none;
+        }
+
+        @media (max-width: 768px) {
+            .main { padding: 80px 16px 40px; }
+            .form-row { grid-template-columns: 1fr; }
+            .vehicle-checkboxes { grid-template-columns: 1fr; }
+            .profile-top { flex-direction: column; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo-wrap">
+            <div class="logo-badge">CC</div>
+            <div class="logo-text">Cargo<span>Con</span></div>
+        </div>
+        <div class="nav-right">
+            <a class="btn-back" id="back-btn" href="#">← Dashboard</a>
+        </div>
+    </nav>
+
+    <div class="main">
+        <div class="page-header">
+            <h1>Το Προφίλ μου</h1>
+            <p>Δες και επεξεργάσου τα στοιχεία σου</p>
+        </div>
+
+        <div class="profile-top">
+            <div class="avatar" id="avatar">?</div>
+            <div class="profile-meta">
+                <h2 id="profile-name">...</h2>
+                <p id="profile-email">...</p>
+                <span class="role-badge" id="role-badge"></span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2>✏️ Επεξεργασία Στοιχείων</h2>
+            </div>
+            <div class="card-body">
+                <div class="success-msg" id="success-msg">Τα στοιχεία αποθηκεύτηκαν επιτυχώς!</div>
+                <div class="error-msg" id="error-msg"></div>
+
+                <div class="section-title">👤 Βασικά Στοιχεία</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Ονοματεπώνυμο</label>
+                        <input type="text" id="f-name" placeholder="Όνομα Επώνυμο"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="f-email" readonly/>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Τηλέφωνο</label>
+                    <input type="tel" id="f-phone" placeholder="π.χ. 6912345678"/>
+                </div>
+
+                <div id="sender-fields" style="display:none">
+                    <div class="section-title">🏢 Στοιχεία Εταιρείας</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Όνομα Εταιρείας</label>
+                            <input type="text" id="f-company" placeholder="ABC Logistics"/>
+                        </div>
+                        <div class="form-group">
+                            <label>Κλάδος</label>
+                            <select id="f-business-type">
+                                <option value="">Επίλεξε...</option>
+                                <option value="Τρόφιμα">Τρόφιμα</option>
+                                <option value="Οικοδομικά">Οικοδομικά</option>
+                                <option value="Ηλεκτρονικά">Ηλεκτρονικά</option>
+                                <option value="Ένδυση">Ένδυση</option>
+                                <option value="Φαρμακευτικά">Φαρμακευτικά</option>
+                                <option value="Χημικά">Χημικά</option>
+                                <option value="Μηχανήματα">Μηχανήματα</option>
+                                <option value="Γενικές μεταφορές">Γενικές μεταφορές</option>
+                                <option value="Άλλο">Άλλο</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>ΑΦΜ</label>
+                            <input type="text" id="f-tax" placeholder="123456789"/>
+                        </div>
+                        <div class="form-group">
+                            <label>ΔΟΥ</label>
+                            <input type="text" id="f-taxoffice" placeholder="ΔΟΥ Αθηνών"/>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Διεύθυνση</label>
+                            <input type="text" id="f-address" placeholder="Λεωφόρος Αθηνών 100"/>
+                        </div>
+                        <div class="form-group">
+                            <label>Πόλη</label>
+                            <input type="text" id="f-city" placeholder="Αθήνα"/>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Email Επικοινωνίας</label>
+                            <input type="email" id="f-contact-email" placeholder="info@company.gr"/>
+                        </div>
+                        <div class="form-group">
+                            <label>Ιστοσελίδα</label>
+                            <input type="text" id="f-website" placeholder="www.company.gr"/>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="carrier-fields" style="display:none">
+                    <div class="section-title">🚛 Στοιχεία Μεταφορέα</div>
+                    <div class="form-group">
+                        <label>Αριθμός Αδείας Οδήγησης</label>
+                        <input type="text" id="f-license" placeholder="ΑΒ-123456"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Τύποι Οχημάτων</label>
+                        <div class="vehicle-checkboxes">
+                            <label class="vehicle-check"><input type="checkbox" value="Φορτηγό" class="vt-check"> 🚚 Φορτηγό</label>
+                            <label class="vehicle-check"><input type="checkbox" value="Νταλίκα" class="vt-check"> 🚛 Νταλίκα</label>
+                            <label class="vehicle-check"><input type="checkbox" value="Ψυγείο" class="vt-check"> ❄️ Ψυγείο</label>
+                            <label class="vehicle-check"><input type="checkbox" value="Βαν" class="vt-check"> 🚐 Βαν</label>
+                            <label class="vehicle-check"><input type="checkbox" value="Γερανός" class="vt-check"> 🏗️ Γερανός</label>
+                            <label class="vehicle-check"><input type="checkbox" value="Κλειστό" class="vt-check"> 📦 Κλειστό</label>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn-save" onclick="saveProfile()">Αποθήκευση</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2>🔐 Αλλαγή Κωδικού</h2>
+            </div>
+            <div class="card-body">
+                <div class="success-msg" id="pw-success">Ο κωδικός άλλαξε επιτυχώς!</div>
+                <div class="error-msg" id="pw-error"></div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Τρέχων Κωδικός</label>
+                        <input type="password" id="pw-current" placeholder="••••••••"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Νέος Κωδικός</label>
+                        <input type="password" id="pw-new" placeholder="Τουλάχιστον 8 χαρακτήρες"/>
+                    </div>
+                </div>
+                <div class="form-group" style="max-width:50%">
+                    <label>Επιβεβαίωση Νέου Κωδικού</label>
+                    <input type="password" id="pw-confirm" placeholder="••••••••"/>
+                </div>
+                <button class="btn-save" onclick="changePassword()">Αλλαγή Κωδικού</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('token');
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+        if (!token) window.location.href = 'login.html';
+
+        document.getElementById('back-btn').href = user.role === 'sender' ? 'sender-dashboard.html' : 'carrier-dashboard.html';
+
+        async function loadProfile() {
+            try {
+                const res = await fetch('http://127.0.0.1:8000/api/profile', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const u = await res.json();
+
+                document.getElementById('profile-name').textContent = u.name;
+                document.getElementById('profile-email').textContent = u.email;
+                document.getElementById('avatar').textContent = u.name ? u.name[0].toUpperCase() : '?';
+
+                const badge = document.getElementById('role-badge');
+                if (u.role === 'sender') {
+                    badge.textContent = '👤 Αποστολέας';
+                    badge.className = 'role-badge role-sender';
+                    document.getElementById('sender-fields').style.display = 'block';
+                } else {
+                    badge.textContent = '🚛 Μεταφορέας';
+                    badge.className = 'role-badge role-carrier';
+                    document.getElementById('carrier-fields').style.display = 'block';
+                }
+
+                document.getElementById('f-name').value = u.name || '';
+                document.getElementById('f-email').value = u.email || '';
+                document.getElementById('f-phone').value = u.phone || '';
+
+                if (u.role === 'sender') {
+                    document.getElementById('f-company').value = u.company_name || '';
+                    document.getElementById('f-tax').value = u.tax_number || '';
+                    document.getElementById('f-taxoffice').value = u.tax_office || '';
+                    document.getElementById('f-address').value = u.company_address || '';
+                    document.getElementById('f-city').value = u.company_city || '';
+                    document.getElementById('f-contact-email').value = u.contact_email || '';
+                    document.getElementById('f-website').value = u.website || '';
+                    if (u.business_type) {
+                        document.getElementById('f-business-type').value = u.business_type;
+                    }
+                }
+
+                if (u.role === 'carrier') {
+                    document.getElementById('f-license').value = u.license_number || '';
+                    if (u.vehicle_types) {
+                        const types = u.vehicle_types.split(',').map(t => t.trim());
+                        document.querySelectorAll('.vt-check').forEach(cb => {
+                            cb.checked = types.includes(cb.value);
+                        });
+                    }
+                }
+            } catch(e) { console.error(e); }
+        }
+
+        async function saveProfile() {
+            const successMsg = document.getElementById('success-msg');
+            const errorMsg = document.getElementById('error-msg');
+            successMsg.style.display = 'none';
+            errorMsg.style.display = 'none';
+
+            const body = {
+                name: document.getElementById('f-name').value,
+                phone: document.getElementById('f-phone').value,
+            };
+
+            if (user.role === 'sender') {
+                body.company_name    = document.getElementById('f-company').value;
+                body.tax_number      = document.getElementById('f-tax').value;
+                body.tax_office      = document.getElementById('f-taxoffice').value;
+                body.company_address = document.getElementById('f-address').value;
+                body.company_city    = document.getElementById('f-city').value;
+                body.contact_email   = document.getElementById('f-contact-email').value;
+                body.website         = document.getElementById('f-website').value;
+                body.business_type   = document.getElementById('f-business-type').value;
+            }
+
+            if (user.role === 'carrier') {
+                body.license_number = document.getElementById('f-license').value;
+                const checked = document.querySelectorAll('.vt-check:checked');
+                body.vehicle_types = Array.from(checked).map(c => c.value).join(', ');
+            }
+
+            try {
+                const res = await fetch('http://127.0.0.1:8000/api/profile', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                    body: JSON.stringify(body)
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    successMsg.style.display = 'block';
+                    document.getElementById('profile-name').textContent = data.user.name;
+                    document.getElementById('avatar').textContent = data.user.name[0].toUpperCase();
+                    setTimeout(() => successMsg.style.display = 'none', 3000);
+                } else {
+                    errorMsg.textContent = data.message || 'Σφάλμα αποθήκευσης.';
+                    errorMsg.style.display = 'block';
+                }
+            } catch(e) {
+                errorMsg.textContent = 'Σφάλμα σύνδεσης με τον server.';
+                errorMsg.style.display = 'block';
+            }
+        }
+
+        async function changePassword() {
+            const cur = document.getElementById('pw-current').value;
+            const nw  = document.getElementById('pw-new').value;
+            const cf  = document.getElementById('pw-confirm').value;
+            const ok  = document.getElementById('pw-success');
+            const er  = document.getElementById('pw-error');
+            ok.style.display = 'none'; er.style.display = 'none';
+
+            if (!cur || !nw || !cf) { er.textContent = 'Συμπλήρωσε όλα τα πεδία.'; er.style.display = 'block'; return; }
+            if (nw.length < 8) { er.textContent = 'Ο νέος κωδικός πρέπει να έχει τουλάχιστον 8 χαρακτήρες.'; er.style.display = 'block'; return; }
+            if (nw !== cf) { er.textContent = 'Οι κωδικοί δεν ταιριάζουν.'; er.style.display = 'block'; return; }
+
+            try {
+                const res = await fetch('http://127.0.0.1:8000/api/profile/password', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                    body: JSON.stringify({ current_password: cur, new_password: nw })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    ok.style.display = 'block';
+                    document.getElementById('pw-current').value = '';
+                    document.getElementById('pw-new').value = '';
+                    document.getElementById('pw-confirm').value = '';
+                    setTimeout(() => ok.style.display = 'none', 3000);
+                } else {
+                    er.textContent = data.message || 'Σφάλμα αλλαγής κωδικού.';
+                    er.style.display = 'block';
+                }
+            } catch(e) { er.textContent = 'Σφάλμα σύνδεσης.'; er.style.display = 'block'; }
+        }
+
+        loadProfile();
+    </script>
+
+</body>
+</html>

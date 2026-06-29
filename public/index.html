@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CargoCon - Πλατφόρμα Μεταφορών</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+
+        nav {
+            background: #fff;
+            padding: 15px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .logo-badge {
+            width: 42px; height: 42px;
+            background: #1B4F8A;
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: 700; font-size: 14px;
+            letter-spacing: 1px; border: 2px solid #2E86DE;
+            margin-right: 10px;
+        }
+
+        .logo-wrap { display: flex; align-items: center; }
+
+        .logo-text { font-size: 26px; font-weight: 700; color: #1B4F8A; }
+        .logo-text span { font-weight: 300; color: #2E86DE; }
+
+        .nav-links a {
+            color: #444; text-decoration: none;
+            margin-left: 30px; font-size: 15px; transition: color 0.3s;
+        }
+        .nav-links a:hover { color: #1B4F8A; }
+        .nav-links .btn-login {
+            background: #1B4F8A; padding: 9px 24px;
+            border-radius: 6px; color: white !important;
+            font-weight: 600;
+        }
+        .nav-links .btn-login:hover { background: #2E86DE; }
+
+        .hero {
+            background: #0D2B55;
+            min-height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            text-align: center; padding: 120px 20px 80px;
+        }
+
+        .hero h1 { color: white; font-size: 54px; margin-bottom: 20px; line-height: 1.2; }
+        .hero h1 span { color: #2E86DE; }
+        .hero p { color: #a0b4cc; font-size: 20px; margin-bottom: 40px; max-width: 580px; margin-left: auto; margin-right: auto; }
+
+        .hero-buttons { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+
+        .btn-primary {
+            background: #2E86DE; color: white;
+            padding: 15px 38px; border-radius: 6px;
+            text-decoration: none; font-size: 16px; font-weight: 600;
+            transition: background 0.3s;
+        }
+        .btn-primary:hover { background: #1B4F8A; }
+
+        .btn-outline {
+            background: transparent; color: white;
+            padding: 15px 38px; border-radius: 6px;
+            text-decoration: none; font-size: 16px; font-weight: 600;
+            border: 2px solid rgba(255,255,255,0.4);
+            transition: all 0.3s;
+        }
+        .btn-outline:hover { border-color: white; background: rgba(255,255,255,0.05); }
+
+        .stats {
+            background: #1B4F8A;
+            padding: 50px 40px;
+            display: flex; justify-content: center;
+            gap: 80px; flex-wrap: wrap;
+        }
+        .stat-item { text-align: center; color: white; }
+        .stat-item h2 { font-size: 42px; color: #fff; font-weight: 700; }
+        .stat-item p { font-size: 15px; color: #a0b4cc; margin-top: 5px; }
+
+        .how-it-works { background: white; padding: 100px 40px; text-align: center; }
+        .how-it-works h2 { color: #0D2B55; font-size: 38px; margin-bottom: 12px; }
+        .how-it-works h2 span { color: #2E86DE; }
+        .section-sub { color: #888; font-size: 16px; margin-bottom: 60px; }
+
+        .steps { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; }
+        .step {
+            background: white; border-radius: 16px;
+            padding: 40px 28px; width: 220px;
+            box-shadow: 0 8px 30px rgba(27,79,138,0.10);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-bottom: 4px solid #2E86DE;
+        }
+        .step:hover { transform: translateY(-10px); box-shadow: 0 20px 50px rgba(27,79,138,0.15); }
+        .step-number {
+            background: linear-gradient(135deg, #1B4F8A, #2E86DE);
+            color: white; width: 44px; height: 44px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; margin: 0 auto 20px; font-size: 17px;
+            box-shadow: 0 4px 12px rgba(46,134,222,0.4);
+        }
+        .step-icon { font-size: 46px; margin-bottom: 16px; }
+        .step h3 { color: #0D2B55; font-size: 18px; margin-bottom: 12px; font-weight: 700; }
+        .step p { color: #777; font-size: 14px; line-height: 1.8; }
+
+        .roles { background: #f5f8ff; padding: 100px 40px; text-align: center; }
+        .roles h2 { color: #0D2B55; font-size: 38px; margin-bottom: 12px; }
+        .roles h2 span { color: #2E86DE; }
+
+        .roles-grid { display: flex; justify-content: center; gap: 30px; flex-wrap: wrap; max-width: 900px; margin: 0 auto; }
+        .role-card {
+            border-radius: 20px; padding: 48px 40px; width: 380px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            text-align: left; position: relative; overflow: hidden;
+        }
+        .role-card.sender { background: linear-gradient(145deg, #0D2B55 0%, #1B4F8A 100%); }
+        .role-card.carrier { background: linear-gradient(145deg, #0a3d2e 0%, #1a7a56 100%); }
+        .role-card:hover { transform: translateY(-8px); box-shadow: 0 24px 60px rgba(0,0,0,0.2); }
+        .role-card .icon { font-size: 54px; margin-bottom: 22px; display: block; }
+        .role-card h3 { color: white; font-size: 26px; margin-bottom: 14px; font-weight: 700; }
+        .role-card > p { color: rgba(255,255,255,0.82); font-size: 15px; line-height: 1.8; margin-bottom: 26px; }
+        .role-card .features { list-style: none; margin-bottom: 32px; }
+        .role-card .features li { color: rgba(255,255,255,0.88); font-size: 14px; padding: 5px 0; display: flex; align-items: center; gap: 10px; }
+        .role-card .features li::before { content: '✓'; font-weight: 700; color: #7ee8c8; flex-shrink: 0; }
+        .role-card .btn-role { background: white; color: #0D2B55; padding: 12px 28px; border-radius: 8px; font-weight: 700; display: inline-block; text-decoration: none; font-size: 15px; transition: all 0.3s; }
+        .role-card .btn-role:hover { background: #2E86DE; color: white; }
+
+        .cta { background: #0D2B55; padding: 90px 40px; text-align: center; }
+        .cta h2 { color: white; font-size: 36px; margin-bottom: 15px; }
+        .cta p { color: #a0b4cc; font-size: 18px; margin-bottom: 40px; }
+        .btn-white {
+            background: white; color: #1B4F8A;
+            padding: 15px 40px; border-radius: 6px;
+            text-decoration: none; font-size: 16px; font-weight: 700;
+            transition: all 0.3s;
+        }
+        .btn-white:hover { background: #2E86DE; color: white; }
+
+        footer {
+            background: #0a1e38; color: #a0b4cc;
+            text-align: center; padding: 30px;
+            font-size: 14px;
+        }
+        footer span { color: #2E86DE; }
+
+        @media (max-width: 768px) {
+            nav { padding: 12px 20px; }
+            .nav-links a:not(.btn-login) { display: none; }
+            .hero h1 { font-size: 34px; }
+            .hero p { font-size: 16px; }
+            .hero-buttons { flex-direction: column; align-items: center; }
+            .stats { gap: 30px; padding: 40px 20px; }
+            .steps { gap: 16px; }
+            .step { width: 100%; max-width: 300px; }
+            .roles-grid { flex-direction: column; align-items: center; }
+            .role-card { width: 100%; max-width: 420px; text-align: left; }
+            .how-it-works, .roles, .cta { padding: 60px 20px; }
+            .how-it-works h2, .roles h2, .cta h2 { font-size: 28px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo-wrap">
+            <div class="logo-badge">CC</div>
+            <div class="logo-text">Cargo<span>Con</span></div>
+        </div>
+        <div class="nav-links">
+            <a href="#">Αρχική</a>
+            <a href="#how-it-works">Πώς λειτουργεί</a>
+            <a href="contact.html">Επικοινωνία</a>
+            <a href="login.html" class="btn-login">Σύνδεση</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Συνδέουμε <span>Αποστολείς</span><br>με <span>Μεταφορείς</span></h1>
+            <p>Η πιο γρήγορη και αξιόπιστη πλατφόρμα για μεταφορά φορτίων σε όλη την Ελλάδα.</p>
+            <div class="hero-buttons">
+                <a href="register.html" class="btn-primary">Ξεκίνα Τώρα</a>
+                <a href="#how-it-works" class="btn-outline">Μάθε Περισσότερα</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="stats">
+        <div class="stat-item"><h2>500+</h2><p>Μεταφορείς</p></div>
+        <div class="stat-item"><h2>1200+</h2><p>Αποστολές</p></div>
+        <div class="stat-item"><h2>98%</h2><p>Ικανοποίηση</p></div>
+        <div class="stat-item"><h2>24/7</h2><p>Υποστήριξη</p></div>
+    </section>
+
+    <section class="how-it-works" id="how-it-works">
+        <h2>Πώς <span>Λειτουργεί</span></h2>
+        <p class="section-sub">Τέσσερα απλά βήματα για να ξεκινήσεις.</p>
+        <div class="steps">
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-icon">📝</div>
+                <h3>Εγγραφή</h3>
+                <p>Δημιούργησε λογαριασμό ως Αποστολέας ή Μεταφορέας δωρεάν.</p>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-icon">📦</div>
+                <h3>Αγγελία</h3>
+                <p>Ο αποστολέας δημοσιεύει αγγελία με τα στοιχεία του φορτίου.</p>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-icon">🤝</div>
+                <h3>Προσφορά</h3>
+                <p>Οι μεταφορείς κάνουν προσφορές και ο αποστολέας επιλέγει.</p>
+            </div>
+            <div class="step">
+                <div class="step-number">4</div>
+                <div class="step-icon">🚛</div>
+                <h3>Μεταφορά</h3>
+                <p>Το φορτίο παραδίδεται γρήγορα και με ασφάλεια.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="roles">
+        <h2>Για <span>Ποιους</span> Είναι</h2>
+        <p class="section-sub">Η CargoCon εξυπηρετεί δύο κατηγορίες χρηστών — βρες τον ρόλο που σου ταιριάζει.</p>
+        <div class="roles-grid">
+            <div class="role-card sender">
+                <span class="icon">👤</span>
+                <h3>Αποστολείς</h3>
+                <p>Δημοσίευσε αγγελία φορτίου, λάβε προσφορές από πιστοποιημένους μεταφορείς και επέλεξε την καλύτερη τιμή.</p>
+                <ul class="features">
+                    <li>Δωρεάν δημοσίευση αγγελιών</li>
+                    <li>Σύγκριση τιμών από πολλούς μεταφορείς</li>
+                    <li>Παρακολούθηση αποστολής σε πραγματικό χρόνο</li>
+                    <li>Αξιολόγηση μεταφορέων μετά την παράδοση</li>
+                </ul>
+                <a href="register.html" class="btn-role">Εγγραφή ως Αποστολέας</a>
+            </div>
+            <div class="role-card carrier">
+                <span class="icon">🚛</span>
+                <h3>Μεταφορείς</h3>
+                <p>Βρες φορτία που ταιριάζουν στο δρομολόγιό σου, κάνε προσφορές και αύξησε τα έσοδά σου εύκολα.</p>
+                <ul class="features">
+                    <li>Πρόσβαση σε εκατοντάδες αγγελίες φορτίων</li>
+                    <li>Αποδοχή αγγελιών με ένα κλικ</li>
+                    <li>Ενσωματωμένο chat με αποστολείς</li>
+                    <li>Χτίσε τη φήμη σου με αξιολογήσεις</li>
+                </ul>
+                <a href="register.html" class="btn-role">Εγγραφή ως Μεταφορέας</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta">
+        <h2>Έτοιμος να Ξεκινήσεις;</h2>
+        <p>Εγγράψου δωρεάν και βρες την καλύτερη λύση για τις μεταφορές σου.</p>
+        <a href="register.html" class="btn-white">Δημιούργησε Λογαριασμό</a>
+    </section>
+
+    <footer>
+        <p>© 2026 <span>CargoCon</span> — Όλα τα δικαιώματα κατοχυρωμένα</p>
+    </footer>
+
+    <script>
+        const _token = localStorage.getItem('token');
+        const _user = JSON.parse(localStorage.getItem('user') || '{}');
+        if (_token && _user.role) {
+            if (_user.role === 'sender') window.location.replace('sender-dashboard.html');
+            else if (_user.role === 'carrier') window.location.replace('carrier-dashboard.html');
+        }
+    </script>
+</body>
+</html>
+

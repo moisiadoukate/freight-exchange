@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CargoCon - Σελίδα δεν βρέθηκε</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+
+        body {
+            background: #0D2B55;
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            text-align: center; padding: 40px 20px;
+        }
+
+        .logo-wrap { display: flex; align-items: center; margin-bottom: 50px; }
+        .logo-badge {
+            width: 42px; height: 42px; background: #1B4F8A;
+            border-radius: 8px; display: flex; align-items: center;
+            justify-content: center; color: white; font-weight: 700;
+            font-size: 14px; letter-spacing: 1px;
+            border: 2px solid #2E86DE; margin-right: 10px;
+        }
+        .logo-text { font-size: 26px; font-weight: 700; color: white; }
+        .logo-text span { font-weight: 300; color: #2E86DE; }
+
+        .error-code {
+            font-size: 120px; font-weight: 900;
+            color: #2E86DE; line-height: 1;
+            text-shadow: 0 0 60px rgba(46,134,222,0.4);
+            margin-bottom: 10px;
+        }
+
+        .truck { font-size: 60px; margin: 10px 0 25px; animation: drive 2s ease-in-out infinite alternate; display: block; }
+        @keyframes drive {
+            from { transform: translateX(-20px); }
+            to   { transform: translateX(20px); }
+        }
+
+        h1 { color: white; font-size: 28px; margin-bottom: 12px; }
+        p { color: #a0b4cc; font-size: 16px; margin-bottom: 40px; max-width: 420px; line-height: 1.7; }
+
+        .buttons { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+
+        .btn-home {
+            background: #2E86DE; color: white;
+            padding: 14px 32px; border-radius: 8px;
+            text-decoration: none; font-size: 15px; font-weight: 600;
+            transition: background 0.3s;
+        }
+        .btn-home:hover { background: #1B4F8A; }
+
+        .btn-back {
+            background: transparent; color: white;
+            padding: 14px 32px; border-radius: 8px;
+            text-decoration: none; font-size: 15px; font-weight: 600;
+            border: 2px solid rgba(255,255,255,0.4);
+            transition: all 0.3s; cursor: pointer; border: 2px solid rgba(255,255,255,0.4);
+        }
+        .btn-back:hover { border-color: white; background: rgba(255,255,255,0.05); }
+    </style>
+</head>
+<body>
+
+    <div class="logo-wrap">
+        <div class="logo-badge">CC</div>
+        <div class="logo-text">Cargo<span>Con</span></div>
+    </div>
+
+    <div class="error-code">404</div>
+    <span class="truck">🚛</span>
+
+    <h1>Ωχ! Το φορτίο χάθηκε...</h1>
+    <p>Η σελίδα που ψάχνεις δεν βρέθηκε. Ίσως ο σύνδεσμος είναι λάθος ή η σελίδα έχει μετακινηθεί.</p>
+
+    <div class="buttons">
+        <a href="index.html" class="btn-home">🏠 Αρχική Σελίδα</a>
+        <button class="btn-back" onclick="history.back()">← Πίσω</button>
+    </div>
+
+</body>
+</html>

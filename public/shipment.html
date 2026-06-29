@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CargoCon - Λεπτομέρειες Αγγελίας</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+
+        body { background: #f5f8ff; }
+
+        nav {
+            background: white; padding: 15px 40px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            position: fixed; width: 100%; top: 0; z-index: 100;
+        }
+
+        .logo-wrap { display: flex; align-items: center; }
+        .logo-badge {
+            width: 42px; height: 42px; background: #1B4F8A;
+            border-radius: 8px; display: flex; align-items: center;
+            justify-content: center; color: white; font-weight: 700;
+            font-size: 14px; letter-spacing: 1px;
+            border: 2px solid #2E86DE; margin-right: 10px;
+        }
+        .logo-text { font-size: 22px; font-weight: 700; color: #1B4F8A; }
+        .logo-text span { font-weight: 300; color: #2E86DE; }
+
+        .nav-right { display: flex; align-items: center; gap: 12px; }
+        .btn-print {
+            background: none; border: 2px solid #e0e0e0;
+            padding: 8px 16px; border-radius: 6px;
+            color: #666; font-size: 14px; cursor: pointer; transition: all 0.3s;
+        }
+        .btn-print:hover { border-color: #1B4F8A; color: #1B4F8A; }
+        @media print {
+            nav, .btn-back, .btn-logout, .btn-print, #offers-card, #chat-card { display: none !important; }
+            body { background: white; }
+            .main { padding: 20px; }
+        }
+        .btn-back {
+            background: none; border: 2px solid #e0e0e0;
+            padding: 8px 20px; border-radius: 6px;
+            color: #666; font-size: 14px; cursor: pointer;
+            text-decoration: none; transition: all 0.3s;
+        }
+        .btn-back:hover { border-color: #1B4F8A; color: #1B4F8A; }
+        .btn-logout {
+            background: none; border: 2px solid #e0e0e0;
+            padding: 8px 20px; border-radius: 6px;
+            color: #666; font-size: 14px; cursor: pointer; transition: all 0.3s;
+        }
+        .btn-logout:hover { border-color: #1B4F8A; color: #1B4F8A; }
+
+        .main { padding: 100px 40px 40px; max-width: 1000px; margin: 0 auto; }
+
+        .page-header { margin-bottom: 30px; display: flex; align-items: center; gap: 15px; }
+        .page-header h1 { color: #0D2B55; font-size: 26px; }
+
+        .badge { padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+        .badge-open { background: #e8f5e9; color: #2e7d32; }
+        .badge-assigned { background: #e3f2fd; color: #1565c0; }
+        .badge-in_transit { background: #fff8e1; color: #f57f17; }
+        .badge-delivered { background: #f3e5f5; color: #6a1b9a; }
+
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-bottom: 25px; }
+
+        .card {
+            background: white; border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06); padding: 30px;
+        }
+        .card h2 { color: #0D2B55; font-size: 18px; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 2px solid #f0f4fa; }
+
+        .info-row {
+            display: flex; justify-content: space-between;
+            align-items: center; padding: 12px 0;
+            border-bottom: 1px solid #f0f4fa;
+        }
+        .info-row:last-child { border-bottom: none; }
+        .info-label { color: #888; font-size: 14px; }
+        .info-value { color: #0D2B55; font-size: 14px; font-weight: 600; }
+
+        .route-visual {
+            display: flex; align-items: center;
+            gap: 15px; padding: 20px 0;
+        }
+        .route-city { text-align: center; flex: 1; }
+        .route-city .city-name { font-size: 18px; font-weight: 700; color: #0D2B55; }
+        .route-city .city-label { font-size: 12px; color: #888; margin-top: 4px; }
+        .route-arrow {
+            flex: 2; display: flex; align-items: center;
+            gap: 5px; color: #2E86DE;
+        }
+        .route-line { flex: 1; height: 2px; background: #2E86DE; }
+        .route-truck { font-size: 24px; }
+
+        .card-full { grid-column: 1 / -1; }
+
+        .offers-list { margin-top: 5px; }
+        .offer-item {
+            border: 1px solid #e8eef6; border-radius: 10px;
+            padding: 18px 20px; margin-bottom: 12px;
+            display: flex; justify-content: space-between; align-items: center;
+            transition: all 0.3s;
+        }
+        .offer-item:hover { border-color: #2E86DE; }
+        .offer-info h4 { color: #0D2B55; font-size: 15px; margin-bottom: 4px; }
+        .offer-info p { color: #888; font-size: 13px; }
+        .offer-right { display: flex; align-items: center; gap: 15px; }
+        .offer-price { font-size: 24px; font-weight: 700; color: #1B4F8A; }
+
+        .btn-accept {
+            background: #2e7d32; color: white; border: none;
+            padding: 9px 20px; border-radius: 6px; cursor: pointer;
+            font-size: 13px; font-weight: 600; transition: background 0.3s;
+        }
+        .btn-accept:hover { background: #1b5e20; }
+        .btn-reject {
+            background: none; border: 1px solid #e53935;
+            color: #e53935; padding: 9px 20px; border-radius: 6px;
+            cursor: pointer; font-size: 13px; transition: all 0.3s;
+        }
+        .btn-reject:hover { background: #e53935; color: white; }
+
+        .badge-pending { background: #fff8e1; color: #f57f17; }
+        .badge-accepted { background: #e8f5e9; color: #2e7d32; }
+        .badge-rejected { background: #ffebee; color: #c62828; }
+
+        .empty { text-align: center; padding: 40px 20px; color: #888; font-size: 15px; }
+        .empty span { font-size: 40px; display: block; margin-bottom: 12px; }
+
+        .description-text { color: #444; font-size: 15px; line-height: 1.7; }
+
+        .status-timeline { display: flex; gap: 0; margin: 10px 0; }
+        .timeline-step {
+            flex: 1; text-align: center; position: relative;
+        }
+        .timeline-step::after {
+            content: ''; position: absolute;
+            top: 15px; left: 50%; width: 100%; height: 2px;
+            background: #e0e0e0; z-index: 0;
+        }
+        .timeline-step:last-child::after { display: none; }
+        .step-dot {
+            width: 30px; height: 30px; border-radius: 50%;
+            background: #e0e0e0; display: flex; align-items: center;
+            justify-content: center; margin: 0 auto 8px;
+            font-size: 14px; position: relative; z-index: 1;
+        }
+        .step-dot.active { background: #2E86DE; color: white; }
+        .step-dot.done { background: #2e7d32; color: white; }
+        .step-label { font-size: 11px; color: #888; }
+        .step-label.active { color: #2E86DE; font-weight: 600; }
+        .step-label.done { color: #2e7d32; font-weight: 600; }
+
+        .chat-box {
+            height: 340px; overflow-y: auto; padding: 16px;
+            background: #f9fbff; border-radius: 10px; margin-bottom: 14px;
+            border: 1px solid #e8eef6;
+        }
+        .msg { margin-bottom: 12px; display: flex; flex-direction: column; }
+        .msg.mine { align-items: flex-end; }
+        .msg.other { align-items: flex-start; }
+        .msg-bubble {
+            max-width: 70%; padding: 10px 16px; border-radius: 16px;
+            font-size: 14px; line-height: 1.5;
+        }
+        .msg.mine .msg-bubble { background: #2E86DE; color: white; border-radius: 16px 16px 4px 16px; }
+        .msg.other .msg-bubble { background: white; color: #333; border: 1px solid #e0e0e0; border-radius: 16px 16px 16px 4px; }
+        .msg-meta { font-size: 11px; color: #aaa; margin-top: 3px; }
+        .chat-input-row { display: flex; gap: 10px; }
+        .chat-input {
+            flex: 1; padding: 11px 14px; border: 2px solid #e0e0e0;
+            border-radius: 8px; font-size: 14px; outline: none; transition: border 0.3s;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        .chat-input:focus { border-color: #2E86DE; }
+        .btn-send-msg {
+            background: #1B4F8A; color: white; border: none;
+            padding: 11px 22px; border-radius: 8px; font-size: 14px;
+            font-weight: 600; cursor: pointer; transition: background 0.3s;
+        }
+        .btn-send-msg:hover { background: #2E86DE; }
+
+        .toast {
+            position: fixed; bottom: 30px; right: 30px;
+            background: #1B4F8A; color: white;
+            padding: 14px 22px; border-radius: 10px;
+            font-size: 14px; font-weight: 600;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.18);
+            z-index: 9999; opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s; max-width: 320px;
+        }
+        .toast.show { opacity: 1; transform: translateY(0); }
+        .toast.error { background: #e53935; }
+        .toast.success { background: #2e7d32; }
+
+        @media (max-width: 768px) {
+            .main { padding: 80px 16px 30px; }
+            .grid { grid-template-columns: 1fr; gap: 15px; }
+            .card-full { grid-column: 1; }
+            nav { padding: 12px 16px; }
+            .nav-right { gap: 10px; }
+            .offer-item { flex-direction: column; gap: 10px; }
+            .offer-right { width: 100%; justify-content: space-between; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo-wrap">
+            <div class="logo-badge">CC</div>
+            <div class="logo-text">Cargo<span>Con</span></div>
+        </div>
+        <div class="nav-right">
+            <a class="btn-back" id="back-btn" href="#">← Πίσω</a>
+            <button class="btn-print" onclick="window.print()">🖨️ Εκτύπωση</button>
+            <button class="btn-logout" onclick="logout()">Αποσύνδεση</button>
+        </div>
+    </nav>
+
+    <div class="toast" id="toast"></div>
+
+    <div class="main">
+        <div class="page-header">
+            <h1 id="shipment-title">Φορτώνω...</h1>
+            <span class="badge" id="status-badge"></span>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h2>🗺️ Διαδρομή</h2>
+                <div class="route-visual">
+                    <div class="route-city">
+                        <div class="city-name" id="origin-city">-</div>
+                        <div class="city-label">Αποστολή</div>
+                    </div>
+                    <div class="route-arrow">
+                        <div class="route-line"></div>
+                        <div class="route-truck">🚛</div>
+                        <div class="route-line"></div>
+                    </div>
+                    <div class="route-city">
+                        <div class="city-name" id="dest-city">-</div>
+                        <div class="city-label">Παραλαβή</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>📋 Στοιχεία Φορτίου</h2>
+                <div class="info-row">
+                    <span class="info-label">Βάρος</span>
+                    <span class="info-value" id="weight">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Όγκος</span>
+                    <span class="info-value" id="volume">-</span>
+                </div>
+                <div class="info-row" id="row-pallets" style="display:none">
+                    <span class="info-label">Παλέτες</span>
+                    <span class="info-value" id="pallets">-</span>
+                </div>
+                <div class="info-row" id="row-dims" style="display:none">
+                    <span class="info-label">Διαστάσεις (Μ×Π×Υ)</span>
+                    <span class="info-value" id="dimensions">-</span>
+                </div>
+                <div class="info-row" id="row-truck" style="display:none">
+                    <span class="info-label">Τύπος Καρότσας</span>
+                    <span class="info-value" id="truck-type">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Ημ/νία Παραλαβής</span>
+                    <span class="info-value" id="pickup-date">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Αποστολέας</span>
+                    <span class="info-value" id="sender-name">-</span>
+                </div>
+            </div>
+
+            <div class="card card-full">
+                <h2>📌 Κατάσταση Μεταφοράς</h2>
+                <div class="status-timeline">
+                    <div class="timeline-step">
+                        <div class="step-dot done" id="step-open">✓</div>
+                        <div class="step-label done">Δημοσιεύτηκε</div>
+                    </div>
+                    <div class="timeline-step">
+                        <div class="step-dot" id="step-assigned">2</div>
+                        <div class="step-label" id="label-assigned">Ανατέθηκε</div>
+                    </div>
+                    <div class="timeline-step">
+                        <div class="step-dot" id="step-transit">3</div>
+                        <div class="step-label" id="label-transit">Σε Μεταφορά</div>
+                    </div>
+                    <div class="timeline-step">
+                        <div class="step-dot" id="step-delivered">4</div>
+                        <div class="step-label" id="label-delivered">Παραδόθηκε</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-full" id="description-card">
+                <h2>📝 Περιγραφή</h2>
+                <p class="description-text" id="description">-</p>
+            </div>
+
+            <div class="card card-full" id="offers-card">
+                <h2>🤝 Προσφορές</h2>
+                <div class="offers-list" id="offers-list">
+                    <div class="empty"><span>📭</span>Δεν υπάρχουν προσφορές ακόμα.</div>
+                </div>
+            </div>
+
+            <div class="card card-full" id="chat-card" style="display:none">
+                <h2>💬 Μηνύματα</h2>
+                <div style="padding:20px">
+                    <div class="chat-box" id="chat-box"></div>
+                    <div class="chat-input-row">
+                        <input type="text" class="chat-input" id="chat-input" placeholder="Γράψε μήνυμα..." onkeydown="if(event.key==='Enter')sendMessage()"/>
+                        <button class="btn-send-msg" onclick="sendMessage()">Αποστολή ➤</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('token');
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+        if (!token) window.location.href = 'login.html';
+
+        document.getElementById('back-btn').href = user.role === 'sender' ? 'sender-dashboard.html' : 'carrier-dashboard.html';
+
+        const params = new URLSearchParams(window.location.search);
+        const shipmentId = params.get('id');
+
+        if (!shipmentId) window.location.href = user.role === 'sender' ? 'sender-dashboard.html' : 'carrier-dashboard.html';
+
+        async function loadShipment() {
+            try {
+                const res = await fetch(`http://127.0.0.1:8000/api/shipments/${shipmentId}`, {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const s = await res.json();
+
+                document.title = `CargoCon - ${s.title}`;
+                document.getElementById('shipment-title').textContent = s.title;
+                document.getElementById('origin-city').textContent = s.origin_city;
+                document.getElementById('dest-city').textContent = s.destination_city;
+                document.getElementById('weight').textContent = s.weight_kg + ' kg';
+                document.getElementById('volume').textContent = s.volume_m3 ? s.volume_m3 + ' m³' : '-';
+
+                if (s.pallets) {
+                    document.getElementById('pallets').textContent = s.pallets + ' παλέτες';
+                    document.getElementById('row-pallets').style.display = 'flex';
+                }
+                if (s.length_m || s.width_m || s.height_m) {
+                    const l = s.length_m || '-', w = s.width_m || '-', h = s.height_m || '-';
+                    document.getElementById('dimensions').textContent = `${l}m × ${w}m × ${h}m`;
+                    document.getElementById('row-dims').style.display = 'flex';
+                }
+                if (s.truck_type) {
+                    const icons = { κουρτίνα: '🚛', ψυγείο: '❄️', πάτωμα: '🏗️', κουτί: '📦' };
+                    document.getElementById('truck-type').textContent = (icons[s.truck_type] || '') + ' ' + s.truck_type.charAt(0).toUpperCase() + s.truck_type.slice(1);
+                    document.getElementById('row-truck').style.display = 'flex';
+                }
+
+                document.getElementById('pickup-date').textContent = s.pickup_date;
+                document.getElementById('sender-name').textContent = s.sender ? s.sender.name : '-';
+                document.getElementById('description').textContent = s.description || 'Δεν υπάρχει περιγραφή.';
+
+                const badge = document.getElementById('status-badge');
+                badge.className = `badge badge-${s.status}`;
+                badge.textContent = statusLabel(s.status);
+
+                updateTimeline(s.status);
+
+                if (s.offers && s.offers.length > 0 && user.role === 'sender') {
+                    renderOffers(s.offers);
+                } else if (user.role !== 'sender') {
+                    document.getElementById('offers-card').style.display = 'none';
+                }
+
+                const hasAccepted = s.offers && s.offers.some(o => o.status === 'accepted' &&
+                    (user.role === 'sender' || o.carrier_id === user.id));
+                if (hasAccepted) {
+                    document.getElementById('chat-card').style.display = 'block';
+                    loadMessages();
+                    setInterval(loadMessages, 8000);
+                }
+            } catch(e) { console.error(e); }
+        }
+
+        function updateTimeline(status) {
+            const steps = ['assigned', 'transit', 'delivered'];
+            const statusMap = { assigned: 0, in_transit: 1, delivered: 2 };
+            const current = statusMap[status];
+
+            if (current >= 0) {
+                document.getElementById('step-assigned').className = current >= 0 ? 'step-dot done' : 'step-dot';
+                document.getElementById('step-assigned').textContent = current >= 0 ? '✓' : '2';
+                document.getElementById('label-assigned').className = current >= 0 ? 'step-label done' : 'step-label';
+            }
+            if (current >= 1) {
+                document.getElementById('step-transit').className = 'step-dot done';
+                document.getElementById('step-transit').textContent = '✓';
+                document.getElementById('label-transit').className = 'step-label done';
+            }
+            if (current >= 2) {
+                document.getElementById('step-delivered').className = 'step-dot done';
+                document.getElementById('step-delivered').textContent = '✓';
+                document.getElementById('label-delivered').className = 'step-label done';
+            }
+        }
+
+        function renderOffers(offers) {
+            const list = document.getElementById('offers-list');
+            if (offers.length === 0) {
+                list.innerHTML = '<div class="empty"><span>📭</span>Δεν υπάρχουν προσφορές ακόμα.</div>';
+                return;
+            }
+            list.innerHTML = offers.map(o => `
+                <div class="offer-item">
+                    <div class="offer-info">
+                        <h4><a href="carrier-profile.html?id=${o.carrier_id}" style="color:#0D2B55;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">${o.carrier ? o.carrier.name : 'Μεταφορέας #' + o.carrier_id}</a></h4>
+                        <p>🚛 ${o.vehicle_type || '-'} | 🔢 ${o.vehicle_plate || '-'} | 📞 ${o.phone || '-'}</p>
+                        ${o.status === 'accepted' && o.carrier ? `
+                            <p style="margin-top:6px;background:#f0f7ff;padding:8px 12px;border-radius:8px;color:#1B4F8A;">
+                                <strong>Στοιχεία Επικοινωνίας:</strong> 📞 ${o.carrier.phone || o.phone || '-'} &nbsp;|&nbsp; 🚛 ${o.vehicle_type || '-'} &nbsp;|&nbsp; 🔢 ${o.vehicle_plate || '-'}
+                            </p>
+                        ` : ''}
+                        <p style="margin-top:4px;color:#888;">${o.notes || 'Χωρίς σημειώσεις'}</p>
+                    </div>
+                    <div class="offer-right">
+                        <div class="offer-price">${o.price}€</div>
+                        ${o.status === 'pending' ? `
+                            <button class="btn-accept" onclick="acceptOffer(${o.id})">Αποδοχή</button>
+                            <button class="btn-reject" onclick="rejectOffer(${o.id})">Απόρριψη</button>
+                        ` : `<span class="badge badge-${o.status}">${offerStatusLabel(o.status)}</span>`}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function acceptOffer(id) {
+            await fetch(`http://127.0.0.1:8000/api/offers/${id}/accept`, {
+                method: 'PUT',
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+            loadShipment();
+        }
+
+        async function rejectOffer(id) {
+            await fetch(`http://127.0.0.1:8000/api/offers/${id}/reject`, {
+                method: 'PUT',
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+            loadShipment();
+        }
+
+        async function logout() {
+            await fetch('http://127.0.0.1:8000/api/logout', {
+                method: 'POST',
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+
+        function statusLabel(status) {
+            const labels = { open: 'Ανοιχτή', assigned: 'Ανατέθηκε', in_transit: 'Σε Μεταφορά', delivered: 'Παραδόθηκε' };
+            return labels[status] || status;
+        }
+
+        function offerStatusLabel(status) {
+            const labels = { pending: 'Σε Αναμονή', accepted: 'Αποδεκτή', rejected: 'Απορρίφθηκε' };
+            return labels[status] || status;
+        }
+
+        let toastTimer;
+        function showToast(msg, type = 'info') {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.className = 'toast show' + (type === 'error' ? ' error' : type === 'success' ? ' success' : '');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+        }
+
+        async function loadMessages() {
+            try {
+                const res = await fetch(`http://127.0.0.1:8000/api/shipments/${shipmentId}/messages`, {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                if (!res.ok) {
+                    const err = await res.json();
+                    showToast(err.message || 'Σφάλμα φόρτωσης μηνυμάτων. (' + res.status + ')', 'error');
+                    return;
+                }
+                const msgs = await res.json();
+                const box = document.getElementById('chat-box');
+                if (!Array.isArray(msgs) || msgs.length === 0) {
+                    box.innerHTML = '<p style="text-align:center;color:#aaa;padding:40px 0;">Δεν υπάρχουν μηνύματα ακόμα. Ξεκίνα τη συνομιλία!</p>';
+                    return;
+                }
+                const wasAtBottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 20;
+                box.innerHTML = msgs.map(m => {
+                    const mine = m.sender_id === user.id;
+                    const time = new Date(m.created_at).toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' });
+                    return `<div class="msg ${mine ? 'mine' : 'other'}">
+                        <div class="msg-bubble">${escapeHtml(m.body)}</div>
+                        <div class="msg-meta">${mine ? 'Εσύ' : (m.sender ? m.sender.name : '?')} · ${time}</div>
+                    </div>`;
+                }).join('');
+                if (wasAtBottom) box.scrollTop = box.scrollHeight;
+            } catch(e) {
+                showToast('Σφάλμα σύνδεσης με server.', 'error');
+            }
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const body = input.value.trim();
+            if (!body) return;
+            const btn = document.querySelector('.btn-send-msg');
+            input.value = '';
+            btn.disabled = true;
+            try {
+                const res = await fetch(`http://127.0.0.1:8000/api/shipments/${shipmentId}/messages`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                    body: JSON.stringify({ body })
+                });
+                if (!res.ok) {
+                    const err = await res.json();
+                    showToast(err.message || 'Αδυναμία αποστολής μηνύματος. (' + res.status + ')', 'error');
+                    input.value = body;
+                    return;
+                }
+                await loadMessages();
+            } catch(e) {
+                showToast('Σφάλμα σύνδεσης με server.', 'error');
+                input.value = body;
+            } finally {
+                btn.disabled = false;
+                input.focus();
+            }
+        }
+
+        loadShipment();
+    </script>
+
+</body>
+</html>

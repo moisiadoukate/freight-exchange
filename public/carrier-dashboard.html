@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CargoCon - Dashboard Μεταφορέα</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+
+        body { background: #f5f8ff; }
+
+        nav {
+            background: white; padding: 15px 40px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            position: fixed; width: 100%; top: 0; z-index: 100;
+        }
+
+        .logo-wrap { display: flex; align-items: center; }
+        .logo-badge {
+            width: 42px; height: 42px; background: #1B4F8A;
+            border-radius: 8px; display: flex; align-items: center;
+            justify-content: center; color: white; font-weight: 700;
+            font-size: 14px; letter-spacing: 1px;
+            border: 2px solid #2E86DE; margin-right: 10px;
+        }
+        .logo-text { font-size: 22px; font-weight: 700; color: #1B4F8A; }
+        .logo-text span { font-weight: 300; color: #2E86DE; }
+
+        .nav-right { display: flex; align-items: center; gap: 20px; }
+        .nav-user { color: #444; font-size: 15px; }
+        .nav-user span { color: #1B4F8A; font-weight: 600; }
+
+        .notif-btn {
+            position: relative; background: none; border: none;
+            font-size: 22px; cursor: pointer; padding: 4px 8px;
+            border-radius: 8px; transition: background 0.2s;
+        }
+        .notif-btn:hover { background: #f0f4fa; }
+        .notif-badge {
+            position: absolute; top: -2px; right: -2px;
+            background: #e53935; color: white; font-size: 10px;
+            font-weight: 700; border-radius: 50%; width: 18px; height: 18px;
+            display: none; align-items: center; justify-content: center;
+        }
+        .notif-badge.show { display: flex; }
+
+        /* ── In-app notifications dropdown ── */
+        .app-notif-wrap { position: relative; }
+        .app-notif-btn {
+            position: relative; background: none; border: none;
+            font-size: 22px; cursor: pointer; padding: 4px 8px;
+            border-radius: 8px; transition: background 0.2s;
+        }
+        .app-notif-btn:hover { background: #f0f4fa; }
+        .app-notif-count {
+            position: absolute; top: -2px; right: -2px;
+            background: #f57c00; color: white; font-size: 10px;
+            font-weight: 700; border-radius: 50%; width: 18px; height: 18px;
+            display: none; align-items: center; justify-content: center;
+        }
+        .app-notif-count.show { display: flex; }
+        .app-notif-panel {
+            display: none; position: absolute; top: 46px; right: 0;
+            width: 340px; background: white; border-radius: 10px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15); z-index: 999;
+            max-height: 420px; overflow: hidden; flex-direction: column;
+            border: 1px solid #eee;
+        }
+        .app-notif-panel.open { display: flex; }
+        .app-notif-header {
+            padding: 14px 18px; border-bottom: 1px solid #eee;
+            display: flex; justify-content: space-between; align-items: center;
+            flex-shrink: 0;
+        }
+        .app-notif-header strong { font-weight: 700; color: #1B4F8A; font-size: 15px; }
+        .app-notif-read-all {
+            background: none; border: none; color: #2E86DE;
+            font-size: 12px; cursor: pointer; font-weight: 600;
+        }
+        .app-notif-list { overflow-y: auto; flex: 1; }
+        .app-notif-item {
+            padding: 12px 16px; border-bottom: 1px solid #f5f5f5;
+            cursor: pointer; transition: background 0.15s;
+            display: flex; gap: 10px; align-items: flex-start;
+        }
+        .app-notif-item:hover { background: #f8f9ff; }
+        .app-notif-item.unread { background: #f0f7ff; border-left: 3px solid #2E86DE; }
+        .app-notif-icon { font-size: 18px; flex-shrink: 0; margin-top: 2px; }
+        .app-notif-msg { font-size: 13px; color: #333; line-height: 1.5; }
+        .app-notif-time { font-size: 11px; color: #aaa; margin-top: 3px; }
+        .app-notif-empty { padding: 32px; text-align: center; color: #aaa; font-size: 14px; }
+
+        .role-badge {
+            background: #e3f2fd; color: #1565c0;
+            padding: 4px 12px; border-radius: 20px;
+            font-size: 12px; font-weight: 600;
+        }
+        .btn-logout {
+            background: none; border: 2px solid #e0e0e0;
+            padding: 8px 20px; border-radius: 6px;
+            color: #666; font-size: 14px; cursor: pointer; transition: all 0.3s;
+        }
+        .btn-logout:hover { border-color: #1B4F8A; color: #1B4F8A; }
+
+        .sidebar {
+            position: fixed; left: 0; top: 72px;
+            width: 240px; height: 100vh;
+            background: white; padding: 30px 0;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.06);
+        }
+
+        .sidebar-menu a {
+            display: flex; align-items: center; gap: 12px;
+            padding: 14px 30px; color: #666;
+            text-decoration: none; font-size: 15px; transition: all 0.3s;
+        }
+        .sidebar-menu a:hover { background: #f5f8ff; color: #1B4F8A; }
+        .sidebar-menu a.active { background: #f0f7ff; color: #1B4F8A; font-weight: 600; border-right: 3px solid #2E86DE; }
+        .sidebar-menu a .icon { font-size: 18px; }
+
+        .main { margin-left: 240px; padding: 100px 40px 40px; }
+
+        .page-header { margin-bottom: 30px; }
+        .page-header h1 { color: #0D2B55; font-size: 26px; margin-bottom: 5px; }
+        .page-header p { color: #888; font-size: 15px; }
+
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            gap: 20px; margin-bottom: 30px;
+        }
+        .stat-card {
+            background: white; border-radius: 12px; padding: 25px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+        .stat-card .icon { font-size: 28px; margin-bottom: 10px; }
+        .stat-card .label { color: #888; font-size: 13px; margin-bottom: 8px; }
+        .stat-card .value { color: #0D2B55; font-size: 32px; font-weight: 700; }
+
+        .card {
+            background: white; border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            margin-bottom: 25px;
+        }
+
+        .card-header {
+            padding: 20px 25px; border-bottom: 1px solid #f0f4fa;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .card-header h2 { color: #0D2B55; font-size: 18px; }
+
+        .search-bar {
+            display: flex; gap: 10px; padding: 16px 25px;
+            border-bottom: 1px solid #f0f4fa; flex-wrap: wrap;
+        }
+        .search-bar input, .search-bar select {
+            flex: 1; min-width: 130px; padding: 10px 14px;
+            border: 2px solid #e0e0e0; border-radius: 8px;
+            font-size: 14px; outline: none; transition: border 0.3s;
+            background: white; font-family: 'Segoe UI', sans-serif;
+        }
+        .search-bar input:focus, .search-bar select:focus { border-color: #2E86DE; }
+        .btn-search {
+            background: #1B4F8A; color: white;
+            padding: 10px 22px; border-radius: 8px;
+            border: none; font-size: 14px; font-weight: 600;
+            cursor: pointer; transition: background 0.3s;
+        }
+        .btn-search:hover { background: #2E86DE; }
+        .btn-reset {
+            background: none; border: 2px solid #e0e0e0;
+            padding: 10px 16px; border-radius: 8px;
+            font-size: 14px; color: #666; cursor: pointer; transition: all 0.3s;
+        }
+        .btn-reset:hover { border-color: #999; }
+
+        table { width: 100%; border-collapse: collapse; }
+        th {
+            background: #f5f8ff; color: #0D2B55;
+            font-size: 13px; font-weight: 600;
+            padding: 14px 20px; text-align: left;
+            border-bottom: 2px solid #e8eef6;
+        }
+        td {
+            padding: 16px 20px; font-size: 14px;
+            color: #444; border-bottom: 1px solid #f0f4fa;
+        }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #fafcff; }
+
+        .badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .badge-open { background: #e8f5e9; color: #2e7d32; }
+        .badge-assigned { background: #e3f2fd; color: #1565c0; }
+        .badge-in_transit { background: #fff8e1; color: #f57f17; }
+        .badge-delivered { background: #f3e5f5; color: #6a1b9a; }
+        .badge-pending { background: #fff8e1; color: #f57f17; }
+        .badge-accepted { background: #e8f5e9; color: #2e7d32; }
+        .badge-rejected { background: #ffebee; color: #c62828; }
+
+        .btn-action {
+            background: none; border: 1px solid #2E86DE;
+            color: #2E86DE; padding: 6px 14px;
+            border-radius: 6px; font-size: 13px;
+            cursor: pointer; transition: all 0.3s;
+        }
+        .btn-action:hover { background: #2E86DE; color: white; }
+
+        .empty { text-align: center; padding: 60px 20px; color: #888; font-size: 15px; }
+        .empty span { font-size: 48px; display: block; margin-bottom: 15px; }
+
+        .modal-overlay {
+            display: none; position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); z-index: 200;
+            align-items: center; justify-content: center;
+        }
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: white; border-radius: 16px;
+            padding: 40px; width: 560px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-height: 90vh; overflow-y: auto;
+        }
+        .modal h3 { color: #0D2B55; font-size: 22px; margin-bottom: 8px; }
+        .modal-info { color: #888; font-size: 14px; margin-bottom: 20px; }
+
+        .shipment-detail {
+            background: #f5f8ff; border-radius: 10px;
+            padding: 15px 20px; margin-bottom: 20px;
+        }
+        .shipment-detail p { font-size: 14px; color: #444; margin-bottom: 6px; }
+        .shipment-detail p strong { color: #0D2B55; }
+
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; color: #444; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%; padding: 11px 14px;
+            border: 2px solid #e0e0e0; border-radius: 8px;
+            font-size: 14px; outline: none; transition: border 0.3s;
+            font-family: 'Segoe UI', sans-serif; background: white;
+        }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: #2E86DE; }
+        .form-group textarea { resize: vertical; min-height: 70px; }
+
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+        .section-title {
+            font-size: 13px; font-weight: 600; color: #1B4F8A;
+            margin-bottom: 12px; padding-bottom: 8px;
+            border-bottom: 1px solid #e8eef6;
+        }
+
+        .modal-buttons { display: flex; gap: 12px; margin-top: 20px; }
+        .btn-cancel {
+            flex: 1; padding: 12px; border: 2px solid #e0e0e0;
+            border-radius: 8px; background: none; color: #666;
+            font-size: 15px; cursor: pointer; transition: all 0.3s;
+        }
+        .btn-cancel:hover { border-color: #999; }
+        .btn-save {
+            flex: 1; padding: 12px; background: #1B4F8A;
+            border: none; border-radius: 8px; color: white;
+            font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.3s;
+        }
+        .btn-save:hover { background: #2E86DE; }
+
+        .offer-card {
+            border: 1px solid #e8eef6; border-radius: 10px;
+            padding: 20px; margin: 15px 25px;
+            transition: all 0.3s;
+        }
+        .offer-card:hover { border-color: #2E86DE; }
+        .offer-card-header {
+            display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 12px;
+        }
+        .offer-card-header h4 { color: #0D2B55; font-size: 15px; }
+        .offer-price { font-size: 22px; font-weight: 700; color: #1B4F8A; }
+        .offer-details { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .offer-detail-item { font-size: 13px; color: #666; }
+        .offer-detail-item strong { color: #444; }
+
+        .sort-bar { display: flex; gap: 8px; align-items: center; padding: 0 25px 14px; }
+        .sort-bar span { font-size: 13px; color: #888; }
+        .sort-btn {
+            padding: 5px 14px; border-radius: 6px; border: 2px solid #e0e0e0;
+            background: white; font-size: 13px; cursor: pointer; color: #555;
+            transition: all 0.2s;
+        }
+        .sort-btn.active { border-color: #2E86DE; color: #1B4F8A; background: #f0f7ff; font-weight: 600; }
+
+        .pagination { display: flex; gap: 6px; justify-content: center; padding: 16px 0 8px; }
+        .page-btn {
+            width: 36px; height: 36px; border-radius: 8px;
+            border: 2px solid #e0e0e0; background: white;
+            font-size: 14px; cursor: pointer; color: #555; transition: all 0.2s;
+        }
+        .page-btn.active { border-color: #2E86DE; background: #2E86DE; color: white; font-weight: 700; }
+        .page-btn:hover:not(.active) { border-color: #2E86DE; color: #1B4F8A; }
+
+        .active-shipment-card {
+            border: 1px solid #e8eef6; border-radius: 10px;
+            padding: 18px 20px; margin: 12px 25px;
+            transition: all 0.3s;
+        }
+        .active-shipment-card:hover { border-color: #2E86DE; }
+        .active-shipment-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .active-shipment-header h4 { color: #0D2B55; font-size: 15px; }
+        .status-actions { display: flex; align-items: center; gap: 10px; }
+        .btn-transit {
+            background: #f57f17; color: white; border: none;
+            padding: 8px 18px; border-radius: 6px; cursor: pointer;
+            font-size: 13px; font-weight: 600; transition: background 0.3s;
+        }
+        .btn-transit:hover { background: #e65100; }
+        .btn-delivered {
+            background: #2e7d32; color: white; border: none;
+            padding: 8px 18px; border-radius: 6px; cursor: pointer;
+            font-size: 13px; font-weight: 600; transition: background 0.3s;
+        }
+        .btn-delivered:hover { background: #1b5e20; }
+
+        .stats-extra { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 25px; }
+        .stat-card-accent {
+            background: linear-gradient(135deg, #1B4F8A, #2E86DE);
+            border-radius: 12px; padding: 22px 25px;
+            box-shadow: 0 4px 16px rgba(27,79,138,0.2);
+            color: white;
+        }
+        .stat-card-accent .label { font-size: 13px; opacity: 0.85; margin-bottom: 8px; }
+        .stat-card-accent .value { font-size: 30px; font-weight: 700; }
+
+        @media (max-width: 900px) {
+            .sidebar { display: none; }
+            .main { margin-left: 0; padding: 80px 16px 30px; }
+            .stats-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+            nav { padding: 12px 16px; }
+            .nav-user { display: none; }
+            table { font-size: 13px; }
+            th, td { padding: 10px 8px; }
+            .search-bar { padding: 12px 16px; }
+            .search-bar input, .search-bar select { min-width: 0; flex: 1 1 120px; }
+            .modal { width: 95vw; padding: 24px 18px; }
+            .form-row { grid-template-columns: 1fr; gap: 0; }
+            .offer-details { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 480px) {
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            .stat-card { padding: 16px; }
+            .stat-card .value { font-size: 24px; }
+        }
+
+        .spinner-overlay {
+            display: none; position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.6); z-index: 500;
+            align-items: center; justify-content: center;
+        }
+        .spinner-overlay.active { display: flex; }
+        .spinner {
+            width: 48px; height: 48px;
+            border: 5px solid #e0e0e0;
+            border-top-color: #2E86DE;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .toast {
+            position: fixed; bottom: 30px; right: 30px;
+            background: #1B4F8A; color: white;
+            padding: 14px 22px; border-radius: 10px;
+            font-size: 14px; font-weight: 600;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.18);
+            z-index: 9999; opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s;
+            max-width: 320px;
+        }
+        .toast.show { opacity: 1; transform: translateY(0); }
+        .toast.error { background: #e53935; }
+        .toast.success { background: #2e7d32; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo-wrap">
+            <div class="logo-badge">CC</div>
+            <div class="logo-text">Cargo<span>Con</span></div>
+        </div>
+        <div class="nav-right">
+            <span class="role-badge">🚛 Μεταφορέας</span>
+            <div class="nav-user">Καλώς ήρθες, <span id="user-name">...</span></div>
+            <div class="app-notif-wrap" id="appNotifWrap">
+                <button class="app-notif-btn" onclick="toggleNotifPanel()" title="Ειδοποιήσεις">
+                    🔔<span class="app-notif-count" id="app-notif-count"></span>
+                </button>
+                <div class="app-notif-panel" id="appNotifPanel">
+                    <div class="app-notif-header">
+                        <strong>Ειδοποιήσεις</strong>
+                        <button class="app-notif-read-all" onclick="markAllNotifRead()">Σήμανση ως διαβασμένα</button>
+                    </div>
+                    <div class="app-notif-list" id="appNotifList">
+                        <div class="app-notif-empty">Δεν υπάρχουν ειδοποιήσεις</div>
+                    </div>
+                </div>
+            </div>
+            <button class="notif-btn" onclick="showSection('offers')" title="Μηνύματα">
+                💬<span class="notif-badge" id="notif-badge">0</span>
+            </button>
+            <button class="btn-logout" onclick="logout()">Αποσύνδεση</button>
+        </div>
+    </nav>
+
+    <div class="sidebar">
+        <div class="sidebar-menu">
+            <a href="#" class="active" onclick="showSection('shipments')"><span class="icon">📊</span> Dashboard</a>
+            <a href="#" onclick="showSection('shipments')"><span class="icon">📦</span> Διαθέσιμα Φορτία</a>
+            <a href="#" onclick="showSection('offers')"><span class="icon">🤝</span> Οι Προσφορές μου</a>
+            <a href="profile.html"><span class="icon">👤</span> Προφίλ</a>
+            <a href="#" onclick="showSection('home')"><span class="icon">🏠</span> Αρχική</a>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="page-header">
+            <h1>Dashboard Μεταφορέα</h1>
+            <p>Βρες διαθέσιμα φορτία και κάνε προσφορές</p>
+        </div>
+
+        <div class="card" id="home-section" style="display:none">
+            <div style="display:flex; flex-direction:column; align-items:center; padding:48px 24px; text-align:center; gap:20px;">
+                <div style="display:flex; align-items:center; gap:14px; margin-bottom:8px;">
+                    <div style="width:72px; height:72px; background:#1B4F8A; border-radius:14px; display:flex; align-items:center; justify-content:center; color:white; font-weight:700; font-size:22px; letter-spacing:1px; border:3px solid #2E86DE;">CC</div>
+                    <div style="font-size:36px; font-weight:700; color:#1B4F8A;">Cargo<span style="font-weight:300; color:#2E86DE;">Con</span></div>
+                </div>
+                <p style="font-size:18px; color:#2E86DE; font-weight:600; margin:0;">Η πλατφόρμα μεταφοράς φορτίων</p>
+                <p style="font-size:15px; color:#555; max-width:520px; line-height:1.7; margin:0;">
+                    Η <strong>CargoCon</strong> συνδέει αποστολείς με αξιόπιστους μεταφορείς σε όλη την Ελλάδα.
+                    Βρείτε διαθέσιμα φορτία, κάντε τις προσφορές σας και αναπτύξτε την επιχείρησή σας.
+                </p>
+                <div style="display:flex; gap:32px; margin-top:16px; flex-wrap:wrap; justify-content:center;">
+                    <div style="background:#f0f7ff; border-radius:12px; padding:20px 28px; min-width:140px;">
+                        <div style="font-size:28px; margin-bottom:6px;">🚛</div>
+                        <div style="font-weight:700; color:#1B4F8A; font-size:14px;">Διαθέσιμα Φορτία</div>
+                    </div>
+                    <div style="background:#f0f7ff; border-radius:12px; padding:20px 28px; min-width:140px;">
+                        <div style="font-size:28px; margin-bottom:6px;">🤝</div>
+                        <div style="font-weight:700; color:#1B4F8A; font-size:14px;">Άμεσες Προσφορές</div>
+                    </div>
+                    <div style="background:#f0f7ff; border-radius:12px; padding:20px 28px; min-width:140px;">
+                        <div style="font-size:28px; margin-bottom:6px;">⭐</div>
+                        <div style="font-weight:700; color:#1B4F8A; font-size:14px;">Αξιολόγηση & Φήμη</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="icon">📦</div>
+                <div class="label">Διαθέσιμα Φορτία</div>
+                <div class="value" id="available-shipments">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">🤝</div>
+                <div class="label">Προσφορές μου</div>
+                <div class="value" id="my-offers">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">✅</div>
+                <div class="label">Αποδεκτές</div>
+                <div class="value" id="accepted-offers">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">⏳</div>
+                <div class="label">Σε Αναμονή</div>
+                <div class="value" id="pending-offers">0</div>
+            </div>
+        </div>
+
+        <div class="stats-extra">
+            <div class="stat-card-accent">
+                <div class="label">💰 Συνολικά Έσοδα</div>
+                <div class="value" id="total-earnings">0 €</div>
+            </div>
+            <div class="stat-card-accent">
+                <div class="label">⭐ Μέση Αξιολόγηση</div>
+                <div class="value" id="avg-rating">—</div>
+            </div>
+        </div>
+
+        <div class="card" id="active-section" style="display:none">
+            <div class="card-header">
+                <h2>🚛 Ενεργές Μεταφορές</h2>
+            </div>
+            <div id="active-container">
+                <div class="empty"><span>📭</span>Δεν έχεις ενεργές μεταφορές.</div>
+            </div>
+        </div>
+
+        <div class="card" id="shipments-section">
+            <div class="card-header">
+                <h2>📦 Διαθέσιμα Φορτία</h2>
+            </div>
+            <div class="sort-bar">
+                <span>Ταξινόμηση:</span>
+                <button class="sort-btn active" onclick="setSort('date')" id="sort-date">📅 Ημερομηνία</button>
+                <button class="sort-btn" onclick="setSort('weight')" id="sort-weight">⚖️ Βάρος</button>
+            </div>
+            <div class="search-bar">
+                <input type="text" id="search-origin" placeholder="Πόλη αποστολής..."/>
+                <input type="text" id="search-dest" placeholder="Πόλη παραλαβής..."/>
+                <select id="search-weight">
+                    <option value="">Βάρος (όλα)</option>
+                    <option value="0-500">0 – 500 kg</option>
+                    <option value="500-2000">500 – 2.000 kg</option>
+                    <option value="2000-10000">2.000 – 10.000 kg</option>
+                    <option value="10000+">10.000+ kg</option>
+                </select>
+                <input type="date" id="search-date" title="Ημερομηνία παραλαβής από..."/>
+                <button class="btn-search" onclick="loadShipments()">🔍 Αναζήτηση</button>
+                <button class="btn-reset" onclick="resetFilters()">✕</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Τίτλος</th>
+                        <th>Από</th>
+                        <th>Προς</th>
+                        <th>Βάρος</th>
+                        <th>Ημ/νία</th>
+                        <th>Κατάσταση</th>
+                        <th>Ενέργεια</th>
+                    </tr>
+                </thead>
+                <tbody id="shipments-body">
+                    <tr><td colspan="7"><div class="empty"><span>📭</span>Φορτώνω φορτία...</div></td></tr>
+                </tbody>
+            </table>
+            <div class="pagination" id="pagination"></div>
+        </div>
+
+        <div class="card" id="offers-section" style="display:none">
+            <div class="card-header">
+                <h2>🤝 Οι Προσφορές μου</h2>
+            </div>
+            <div id="offers-container">
+                <div class="empty"><span>📭</span>Δεν έχεις κάνει προσφορές ακόμα.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="spinner-overlay" id="spinner"><div class="spinner"></div></div>
+    <div class="toast" id="toast"></div>
+
+    <div class="modal-overlay" id="modal">
+        <div class="modal">
+            <h3 id="modal-title">Κάνε Προσφορά</h3>
+            <div class="modal-info" id="modal-info"></div>
+
+            <div class="shipment-detail" id="shipment-detail"></div>
+
+            <div class="section-title">💰 Στοιχεία Προσφοράς</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Τιμή Προσφοράς (€)</label>
+                    <input type="number" id="m-price" placeholder="π.χ. 350"/>
+                </div>
+                <div class="form-group">
+                    <label>Διαθεσιμότητα</label>
+                    <input type="date" id="m-availability"/>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Σημειώσεις</label>
+                <textarea id="m-notes" placeholder="Επιπλέον πληροφορίες..."></textarea>
+            </div>
+
+            <div class="section-title">🚛 Στοιχεία Οχήματος</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Τύπος Οχήματος</label>
+                    <select id="m-vehicle-type">
+                        <option value="">Επίλεξε τύπο...</option>
+                        <option value="Βαν">🚐 Βαν</option>
+                        <option value="Αγροτικό">🛻 Αγροτικό</option>
+                        <option value="Φορτηγό">🚚 Φορτηγό</option>
+                        <option value="Ανατρεπόμενο">🔄 Ανατρεπόμενο</option>
+                        <option value="Πλατφόρμα">🚛 Πλατφόρμα</option>
+                        <option value="Νταλίκα">🚛 Νταλίκα</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Αριθμός Κυκλοφορίας</label>
+                    <input type="text" id="m-vehicle-plate" placeholder="π.χ. ΑΒΓ-1234"/>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Τηλέφωνο Επικοινωνίας</label>
+                <input type="tel" id="m-phone" placeholder="π.χ. 6912345678"/>
+            </div>
+
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="closeModal()">Άκυρο</button>
+                <button class="btn-save" onclick="submitOffer()">Αποστολή Προσφοράς</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('token');
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+        if (!token || user.role !== 'carrier') window.location.href = 'login.html';
+
+        document.getElementById('user-name').textContent = user.name || '';
+
+        let selectedShipmentId = null;
+        let currentSort = 'date';
+         let currentPage = 1;
+        const PER_PAGE = 10;
+        let allFilteredShipments = [];
+        let shipmentsMap = {};
+
+        function showSpinner() { document.getElementById('spinner').classList.add('active'); }
+        function hideSpinner() { document.getElementById('spinner').classList.remove('active'); }
+
+        let toastTimer;
+        function showToast(msg, type = 'info') {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.className = 'toast show' + (type === 'error' ? ' error' : type === 'success' ? ' success' : '');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { t.classList.remove('show'); }, 3500);
+        }
+
+        function setSort(s) {
+            currentSort = s;
+            document.getElementById('sort-date').classList.toggle('active', s === 'date');
+            document.getElementById('sort-weight').classList.toggle('active', s === 'weight');
+            currentPage = 1;
+            renderShipments();
+        }
+
+        function renderShipments() {
+            const sorted = [...allFilteredShipments].sort((a, b) => {
+                if (currentSort === 'date') return a.pickup_date.localeCompare(b.pickup_date);
+                return parseFloat(b.weight_kg) - parseFloat(a.weight_kg);
+            });
+
+            const total = sorted.length;
+            const totalPages = Math.ceil(total / PER_PAGE);
+            const page = sorted.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
+
+            const tbody = document.getElementById('shipments-body');
+            if (page.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7"><div class="empty"><span>📭</span>Δεν βρέθηκαν διαθέσιμα φορτία.</div></td></tr>';
+                document.getElementById('pagination').innerHTML = '';
+                return;
+            }
+            tbody.innerHTML = page.map(s => `
+                <tr>
+                    <td><strong>${s.title}</strong></td>
+                    <td>${s.origin_city}</td>
+                    <td>${s.destination_city}</td>
+                    <td>${s.weight_kg} kg</td>
+                    <td>${s.pickup_date}</td>
+                    <td><span class="badge badge-${s.status}">${statusLabel(s.status)}</span></td>
+                    <td><button class="btn-action" onclick="openModal(${s.id})">Προσφορά</button></td>
+                </tr>
+            `).join('');
+
+            const pag = document.getElementById('pagination');
+            if (totalPages <= 1) { pag.innerHTML = ''; return; }
+            let html = '';
+            for (let i = 1; i <= totalPages; i++) {
+                html += `<button class="page-btn${i === currentPage ? ' active' : ''}" onclick="gotoPage(${i})">${i}</button>`;
+            }
+            pag.innerHTML = html;
+        }
+
+        function gotoPage(p) { currentPage = p; renderShipments(); }
+
+        async function loadShipments() {
+            showSpinner();
+            try {
+                const res = await fetch('http://127.0.0.1:8000/api/shipments', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                if (!res.ok) throw new Error();
+                const data = await res.json();
+                shipmentsMap = Object.fromEntries(data.map(s => [s.id, s]));
+
+                const origin = document.getElementById('search-origin').value.toLowerCase();
+                const dest = document.getElementById('search-dest').value.toLowerCase();
+                const weightFilter = document.getElementById('search-weight').value;
+                const dateFilter = document.getElementById('search-date').value;
+
+                allFilteredShipments = data.filter(s => {
+                    const matchOrigin = !origin || s.origin_city.toLowerCase().includes(origin);
+                    const matchDest = !dest || s.destination_city.toLowerCase().includes(dest);
+                    let matchWeight = true;
+                    if (weightFilter) {
+                        const w = parseFloat(s.weight_kg);
+                        if (weightFilter === '0-500') matchWeight = w <= 500;
+                        else if (weightFilter === '500-2000') matchWeight = w > 500 && w <= 2000;
+                        else if (weightFilter === '2000-10000') matchWeight = w > 2000 && w <= 10000;
+                        else if (weightFilter === '10000+') matchWeight = w > 10000;
+                    }
+                    const matchDate = !dateFilter || s.pickup_date >= dateFilter;
+                    return matchOrigin && matchDest && matchWeight && matchDate;
+                });
+
+                document.getElementById('available-shipments').textContent = data.length;
+                currentPage = 1;
+                renderShipments();
+            } catch(e) {
+                showToast('Σφάλμα φόρτωσης φορτίων. Έλεγξε τη σύνδεση.', 'error');
+            } finally { hideSpinner(); }
+        }
+
+        async function loadActiveShipments() {
+            try {
+                const res = await fetch('http://127.0.0.1:8000/api/carrier/active-shipments', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                if (!res.ok) throw new Error();
+                const data = await res.json();
+                const section = document.getElementById('active-section');
+                const container = document.getElementById('active-container');
+
+                if (!data.length) { section.style.display = 'none'; return; }
+                section.style.display = 'block';
+
+                container.innerHTML = data.map(s => {
+                    const canTransit = s.status === 'assigned';
+                    const canDeliver = s.status === 'in_transit';
+                    return `
+                    <div class="active-shipment-card">
+                        <div class="active-shipment-header">
+                            <div>
+                                <h4>📦 ${s.title}</h4>
+                                <p style="color:#888;font-size:13px;margin-top:4px;">🗺️ ${s.origin_city} → ${s.destination_city} &nbsp;|&nbsp; ⚖️ ${s.weight_kg} kg &nbsp;|&nbsp; 📅 ${s.pickup_date}</p>
+                                <p style="color:#888;font-size:13px;margin-top:2px;">👤 Αποστολέας: ${s.sender ? s.sender.name : '-'}</p>
+                            </div>
+                            <div class="status-actions">
+                                <span class="badge badge-${s.status}">${statusLabel(s.status)}</span>
+                                ${canTransit ? `<button class="btn-transit" onclick="updateStatus(${s.id},'in_transit')">🚛 Παρέλαβα</button>` : ''}
+                                ${canDeliver ? `<button class="btn-delivered" onclick="updateStatus(${s.id},'delivered')">✅ Παρέδωσα</button>` : ''}
+                                <a href="shipment.html?id=${s.id}" class="btn-action" style="text-decoration:none;display:inline-block;">💬 Chat</a>
+                            </div>
+                        </div>
+                    </div>`;
+                }).join('');
+            } catch(e) {
+                showToast('Σφάλμα φόρτωσης ενεργών μεταφορών.', 'error');
+            }
+        }
+
+        async function updateStatus(id, status) {
+            const labels = { in_transit: 'Παραλαβή φορτίου', delivered: 'Παράδοση φορτίου' };
+            if (!confirm(`Επιβεβαίωση: ${labels[status]};`)) return;
+            showSpinner();
+            try {
+                const res = await fetch(`http://127.0.0.1:8000/api/shipments/${id}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                    body: JSON.stringify({ status })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showToast('Κατάσταση ενημερώθηκε!', 'success');
+                    loadActiveShipments();
+                } else {
+                    showToast(data.message || 'Σφάλμα.', 'error');
+                }
+            } catch(e) {
+                showToast('Σφάλμα σύνδεσης.', 'error');
+            } finally { hideSpinner(); }
+        }
+
+        async function loadMyOffers() {
+            try {
+                const res = await fetch('http://127.0.0.1:8000/api/carrier/offers', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                if (!res.ok) throw new Error();
+                const allOffers = await res.json();
+
+                document.getElementById('my-offers').textContent = allOffers.length;
+                document.getElementById('accepted-offers').textContent = allOffers.filter(o => o.status === 'accepted').length;
+                document.getElementById('pending-offers').textContent = allOffers.filter(o => o.status === 'pending').length;
+
+                const earnings = allOffers.filter(o => o.status === 'accepted').reduce((sum, o) => sum + parseFloat(o.price || 0), 0);
+                document.getElementById('total-earnings').textContent = earnings.toFixed(0) + ' €';
+
+                const container = document.getElementById('offers-container');
+                if (allOffers.length === 0) {
+                    container.innerHTML = '<div class="empty"><span>📭</span>Δεν έχεις κάνει προσφορές ακόμα.</div>';
+                    return;
+                }
+                container.innerHTML = allOffers.map(o => {
+                    const s = o.shipment || {};
+                    return `
+                    <div class="offer-card">
+                        <div class="offer-card-header">
+                            <h4>📦 ${s.title || '-'}</h4>
+                            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                                <div class="offer-price">${o.price}€</div>
+                                <span class="badge badge-${o.status}">${offerStatusLabel(o.status)}</span>
+                                ${o.status === 'accepted' ? `<a href="shipment.html?id=${s.id}" style="font-size:13px;color:#2E86DE;text-decoration:none;font-weight:600;">💬 Chat →</a>` : ''}
+                            </div>
+                        </div>
+                        <div class="offer-details">
+                            <div class="offer-detail-item">🗺️ <strong>Από:</strong> ${s.origin_city || '-'} → ${s.destination_city || '-'}</div>
+                            <div class="offer-detail-item">🚛 <strong>Όχημα:</strong> ${o.vehicle_type || '-'}</div>
+                            <div class="offer-detail-item">🔢 <strong>Πινακίδα:</strong> ${o.vehicle_plate || '-'}</div>
+                            <div class="offer-detail-item">📞 <strong>Τηλέφωνο:</strong> ${o.phone || '-'}</div>
+                            <div class="offer-detail-item">📅 <strong>Διαθεσιμότητα:</strong> ${o.availability || '-'}</div>
+                            <div class="offer-detail-item">📝 <strong>Σημειώσεις:</strong> ${o.notes || '-'}</div>
+                        </div>
+                    </div>`;
+                }).join('');
+            } catch(e) {
+                showToast('Σφάλμα φόρτωσης προσφορών.', 'error');
+            }
+        }
+
+        async function loadCarrierStats() {
+            try {
+                const res = await fetch(`http://127.0.0.1:8000/api/carriers/${user.id}/ratings`, {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const data = await res.json();
+                const avgEl = document.getElementById('avg-rating');
+                if (data.count > 0) {
+                    avgEl.textContent = '⭐ ' + data.average + ' (' + data.count + ')';
+                } else {
+                    avgEl.textContent = 'Χωρίς αξιολόγηση';
+                    avgEl.style.fontSize = '18px';
+                }
+            } catch(e) {}
+        }
+
+        const notifIcons = { offer_received:'📩', offer_accepted:'✅', offer_rejected:'❌', shipment_status:'🚚', new_rating:'⭐' };
+
+        async function checkAppNotifications() {
+            try {
+                const res = await fetch('http://127.0.0.1:8000/api/notifications', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const data = await res.json();
+                const countEl = document.getElementById('app-notif-count');
+                if (data.unread_count > 0) {
+                    countEl.textContent = data.unread_count;
+                    countEl.classList.add('show');
+                } else {
+                    countEl.classList.remove('show');
+                }
+                renderNotifList(data.notifications);
+            } catch(e) {}
+        }
+
+        function renderNotifList(notifications) {
+            const list = document.getElementById('appNotifList');
+            if (!notifications || notifications.length === 0) {
+                list.innerHTML = '<div class="app-notif-empty">Δεν υπάρχουν ειδοποιήσεις</div>';
+                return;
+            }
+            list.innerHTML = notifications.map(n => {
+                const icon = notifIcons[n.data.type] || '🔔';
+                const unread = !n.read_at ? 'unread' : '';
+                const time = new Date(n.created_at).toLocaleString('el-GR', {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+                return `<div class="app-notif-item ${unread}" onclick="readNotif('${n.id}')">
+                    <span class="app-notif-icon">${icon}</span>
+                    <div><div class="app-notif-msg">${n.data.message}</div><div class="app-notif-time">${time}</div></div>
+                </div>`;
+            }).join('');
+        }
+
+        function toggleNotifPanel() {
+            document.getElementById('appNotifPanel').classList.toggle('open');
+        }
+
+        async function markAllNotifRead() {
+            await fetch('http://127.0.0.1:8000/api/notifications/read-all', {
+                method: 'POST', headers: { 'Authorization': 'Bearer ' + token }
+            });
+            await checkAppNotifications();
+        }
+
+        async function readNotif(id) {
+            await fetch(`http://127.0.0.1:8000/api/notifications/${id}/read`, {
+                method: 'POST', headers: { 'Authorization': 'Bearer ' + token }
+            });
+            await checkAppNotifications();
+        }
+
+        document.addEventListener('click', function(e) {
+            const wrap = document.getElementById('appNotifWrap');
+            if (wrap && !wrap.contains(e.target)) {
+                document.getElementById('appNotifPanel').classList.remove('open');
+            }
+        });
+
+        async function checkNotifications() {
+            try {
+                const res = await fetch('http://127.0.0.1:8000/api/messages/unread', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const data = await res.json();
+                const badge = document.getElementById('notif-badge');
+                if (data.unread > 0) {
+                    badge.textContent = data.unread;
+                    badge.classList.add('show');
+                } else {
+                    badge.classList.remove('show');
+                }
+            } catch(e) {}
+        }
+
+        function resetFilters() {
+            document.getElementById('search-origin').value = '';
+            document.getElementById('search-dest').value = '';
+            document.getElementById('search-weight').value = '';
+            document.getElementById('search-date').value = '';
+            loadShipments();
+        }
+
+        function openModal(id) {
+            selectedShipmentId = id;
+            const s = shipmentsMap[id];
+            document.getElementById('modal-title').textContent = 'Προσφορά για: ' + s.title;
+
+            const sender = s.sender || {};
+            let html = '<p class="section-title" style="margin-bottom:10px;">📦 Στοιχεία Αγγελίας</p>';
+            html += `<p><strong>Από:</strong> ${s.origin_city} → ${s.destination_city}</p>`;
+            html += `<p><strong>Βάρος:</strong> ${s.weight_kg} kg</p>`;
+            if (s.volume_m3) html += `<p><strong>Όγκος:</strong> ${s.volume_m3} m³</p>`;
+            html += `<p><strong>Ημ/νία Παραλαβής:</strong> ${s.pickup_date}</p>`;
+            if (s.pallets) html += `<p><strong>Παλέτες:</strong> ${s.pallets}</p>`;
+            if (s.length_m || s.width_m || s.height_m) html += `<p><strong>Διαστάσεις:</strong> ${s.length_m || '—'} × ${s.width_m || '—'} × ${s.height_m || '—'} m</p>`;
+            if (s.truck_type) html += `<p><strong>Τύπος Φορτηγού:</strong> ${s.truck_type}</p>`;
+            if (s.description) html += `<p><strong>Περιγραφή:</strong> ${s.description}</p>`;
+
+            html += '<p class="section-title" style="margin-top:14px; margin-bottom:10px;">🏢 Στοιχεία Αποστολέα</p>';
+            html += `<p><strong>Εταιρεία:</strong> ${sender.company_name || sender.name || '—'}</p>`;
+            if (sender.name && sender.company_name) html += `<p><strong>Υπεύθυνος:</strong> ${sender.name}</p>`;
+            if (sender.phone) html += `<p><strong>Τηλέφωνο:</strong> ${sender.phone}</p>`;
+            if (sender.contact_email) html += `<p><strong>Email:</strong> ${sender.contact_email}</p>`;
+            if (sender.company_address) html += `<p><strong>Διεύθυνση:</strong> ${sender.company_address}${sender.company_city ? ', ' + sender.company_city : ''}</p>`;
+            if (sender.tax_number) html += `<p><strong>ΑΦΜ:</strong> ${sender.tax_number}</p>`;
+
+            document.getElementById('shipment-detail').innerHTML = html;
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+            selectedShipmentId = null;
+            document.getElementById('m-price').value = '';
+            document.getElementById('m-notes').value = '';
+            document.getElementById('m-vehicle-type').value = '';
+            document.getElementById('m-vehicle-plate').value = '';
+            document.getElementById('m-phone').value = '';
+            document.getElementById('m-availability').value = '';
+        }
+
+        async function submitOffer() {
+            const price = document.getElementById('m-price').value;
+            const notes = document.getElementById('m-notes').value;
+            const vehicle_type = document.getElementById('m-vehicle-type').value;
+            const vehicle_plate = document.getElementById('m-vehicle-plate').value;
+            const phone = document.getElementById('m-phone').value;
+            const availability = document.getElementById('m-availability').value;
+
+            if (!price || !vehicle_type || !vehicle_plate || !phone || !availability) {
+                showToast('Παρακαλώ συμπλήρωσε όλα τα υποχρεωτικά πεδία.', 'error');
+                return;
+            }
+
+            showSpinner();
+            try {
+                const res = await fetch(`http://127.0.0.1:8000/api/shipments/${selectedShipmentId}/offers`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                    body: JSON.stringify({ price, notes, vehicle_type, vehicle_plate, phone, availability })
+                });
+                if (res.ok) {
+                    closeModal();
+                    showToast('Η προσφορά σου στάλθηκε!', 'success');
+                    loadShipments();
+                    loadMyOffers();
+                } else {
+                    const errData = await res.json();
+                    showToast(errData.message || 'Κάτι πήγε στραβά. Δοκίμασε ξανά.', 'error');
+                }
+            } catch(e) {
+                showToast('Σφάλμα σύνδεσης με τον server.', 'error');
+            } finally { hideSpinner(); }
+        }
+
+        async function logout() {
+    await fetch('http://127.0.0.1:8000/api/logout', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + token }
+    });
+    localStorage.clear();
+    history.replaceState(null, '', 'index.html');
+    showLogoutWidget();
+}
+
+function showLogoutWidget() {
+    const widget = document.createElement('div');
+    widget.style.cssText = `
+        position: fixed; top: 30px; right: 30px;
+        background: white; border-radius: 12px;
+        padding: 20px 25px; z-index: 9999;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+        border-left: 4px solid #2E86DE;
+        display: flex; flex-direction: column; gap: 12px;
+        min-width: 280px; animation: slideIn 0.3s ease;
+    `;
+    widget.innerHTML = `
+        <style>
+            @keyframes slideIn {
+                from { transform: translateX(100px); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+        </style>
+        <div style="display:flex; align-items:center; gap:10px; justify-content:space-between;">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <span style="font-size:24px;">✅</span>
+                <div>
+                    <div style="color:#0D2B55; font-weight:700; font-size:15px;">Αποσυνδεθήκατε επιτυχώς!</div>
+                    <div style="color:#888; font-size:13px; margin-top:3px;">Ευχαριστούμε που χρησιμοποιήσατε το CargoCon</div>
+                </div>
+            </div>
+            <button onclick="window.location.replace('index.html')" style="
+                background:none; border:none; font-size:20px; cursor:pointer;
+                color:#aaa; line-height:1; padding:0 4px; margin-left:10px;
+            " title="Κλείσιμο">✕</button>
+        </div>
+    `;
+    document.body.appendChild(widget);
+}
+
+        function showSection(section) {
+            document.getElementById('home-section').style.display = section === 'home' ? 'block' : 'none';
+            document.getElementById('shipments-section').style.display = section === 'shipments' ? 'block' : 'none';
+            document.getElementById('offers-section').style.display = section === 'offers' ? 'block' : 'none';
+            document.querySelectorAll('.sidebar-menu a').forEach(a => a.classList.remove('active'));
+            const links = document.querySelectorAll('.sidebar-menu a');
+            if (section === 'shipments') links[0].classList.add('active');
+            else if (section === 'offers') links[2].classList.add('active');
+            else if (section === 'home') links[4].classList.add('active');
+        }
+
+        function statusLabel(status) {
+            const labels = { open: 'Ανοιχτή', assigned: 'Ανατέθηκε', in_transit: 'Σε Μεταφορά', delivered: 'Παραδόθηκε' };
+            return labels[status] || status;
+        }
+
+        function offerStatusLabel(status) {
+            const labels = { pending: 'Σε Αναμονή', accepted: 'Αποδεκτή', rejected: 'Απορρίφθηκε' };
+            return labels[status] || status;
+        }
+
+        loadShipments();
+        loadMyOffers();
+        loadActiveShipments();
+        loadCarrierStats();
+        checkNotifications();
+        setInterval(checkNotifications, 15000);
+        checkAppNotifications();
+        setInterval(checkAppNotifications, 30000);
+    </script>
+
+</body>
+</html>
