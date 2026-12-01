@@ -14,8 +14,7 @@ class Authenticate extends Middleware
      */
     protected function redirectTo($request)
     {
-        if (! $request->expectsJson()) {
-            return route('login');
-        }
+        // Pure API — never redirect, always return null so Laravel sends 401 JSON
+        return null;
     }
 }

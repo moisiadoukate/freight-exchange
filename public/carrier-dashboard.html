@@ -419,6 +419,7 @@
             <a href="#" class="active" onclick="showSection('shipments')"><span class="icon">📊</span> Dashboard</a>
             <a href="#" onclick="showSection('shipments')"><span class="icon">📦</span> Διαθέσιμα Φορτία</a>
             <a href="#" onclick="showSection('offers')"><span class="icon">🤝</span> Οι Προσφορές μου</a>
+            <a href="#" onclick="showSection('ratings')"><span class="icon">⭐</span> Αξιολογήσεις μου</a>
             <a href="profile.html"><span class="icon">👤</span> Προφίλ</a>
             <a href="#" onclick="showSection('home')"><span class="icon">🏠</span> Αρχική</a>
         </div>
@@ -549,6 +550,22 @@
             </div>
             <div id="offers-container">
                 <div class="empty"><span>📭</span>Δεν έχεις κάνει προσφορές ακόμα.</div>
+            </div>
+        </div>
+
+        <div class="card" id="ratings-section" style="display:none">
+            <div class="card-header">
+                <h2>⭐ Αξιολογήσεις μου</h2>
+            </div>
+            <div id="ratings-summary" style="display:flex;align-items:center;gap:24px;padding:20px 0 28px;border-bottom:1px solid #eee;margin-bottom:24px;flex-wrap:wrap;">
+                <div style="text-align:center;">
+                    <div id="r-avg" style="font-size:52px;font-weight:700;color:#1B4F8A;line-height:1;">—</div>
+                    <div id="r-stars" style="font-size:22px;color:#f5b731;margin:4px 0;">—</div>
+                    <div id="r-count" style="font-size:13px;color:#888;">Καμία αξιολόγηση</div>
+                </div>
+            </div>
+            <div id="ratings-list">
+                <div class="empty"><span>⭐</span>Δεν έχεις αξιολογήσεις ακόμα.</div>
             </div>
         </div>
     </div>
@@ -1052,11 +1069,57 @@ function showLogoutWidget() {
             document.getElementById('home-section').style.display = section === 'home' ? 'block' : 'none';
             document.getElementById('shipments-section').style.display = section === 'shipments' ? 'block' : 'none';
             document.getElementById('offers-section').style.display = section === 'offers' ? 'block' : 'none';
+            document.getElementById('ratings-section').style.display = section === 'ratings' ? 'block' : 'none';
             document.querySelectorAll('.sidebar-menu a').forEach(a => a.classList.remove('active'));
             const links = document.querySelectorAll('.sidebar-menu a');
             if (section === 'shipments') links[0].classList.add('active');
             else if (section === 'offers') links[2].classList.add('active');
-            else if (section === 'home') links[4].classList.add('active');
+            else if (section === 'ratings') links[3].classList.add('active');
+            else if (section === 'home') links[5].classList.add('active');
+            if (section === 'ratings') loadRatings();
+        }
+
+        async function loadRatings() {
+            try {
+                const res = await fetch(`http://127.0.0.1:8000/api/carriers/${user.id}/ratings`, {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const data = await res.json();
+
+                // Summary
+                const avg = data.average || 0;
+                const count = data.count || 0;
+                document.getElementById('r-avg').textContent = count > 0 ? avg : '—';
+                document.getElementById('r-stars').textContent = count > 0 ? starsHtml(avg) : '';
+                document.getElementById('r-count').textContent = count > 0 ? count + ' αξιολόγηση' + (count !== 1 ? 'ς' : '') : 'Καμία αξιολόγηση';
+
+                // List
+                const list = document.getElementById('ratings-list');
+                if (!data.ratings || data.ratings.length === 0) {
+                    list.innerHTML = '<div class="empty"><span>⭐</span>Δεν έχεις αξιολογήσεις ακόμα.</div>';
+                    return;
+                }
+                list.innerHTML = data.ratings.map(r => `
+                    <div style="border:1px solid #e8edf5;border-radius:10px;padding:18px 22px;margin-bottom:14px;">
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+                            <div>
+                                <span style="font-size:20px;color:#f5b731;">${starsHtml(r.stars)}</span>
+                                <span style="font-size:13px;color:#888;margin-left:8px;">${r.stars}/5</span>
+                            </div>
+                            <span style="font-size:12px;color:#aaa;">${new Date(r.created_at).toLocaleDateString('el-GR')}</span>
+                        </div>
+                        ${r.comment ? `<p style="font-size:14px;color:#444;line-height:1.6;margin:0 0 10px;">"${r.comment}"</p>` : ''}
+                        <div style="font-size:13px;color:#888;">👤 ${r.sender?.name || 'Αποστολέας'} &nbsp;·&nbsp; 📦 ${r.shipment?.title || ''}</div>
+                    </div>
+                `).join('');
+            } catch(e) {
+                document.getElementById('ratings-list').innerHTML = '<div class="empty"><span>⚠️</span>Σφάλμα φόρτωσης.</div>';
+            }
+        }
+
+        function starsHtml(n) {
+            const full = Math.round(n);
+            return '★'.repeat(full) + '☆'.repeat(5 - full);
         }
 
         function statusLabel(status) {
